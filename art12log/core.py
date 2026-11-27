@@ -19,7 +19,8 @@ except ImportError:  # pragma: no cover  (Windows: single writer only)
 
 GENESIS = "0" * 64
 FORMAT = 2
-RETENTION_DAYS = 180  # six-month floor (EU AI Act Arts. 19 and 26(6))
+# Arts. 19 and 26(6) say at least six months. Six calendar months can span 184 days.
+RETENTION_DAYS = 184
 RESERVED_EVENTS = {"content_erasure", "evidence_access", "access_admin"}
 CLOCK_SKEW = dt.timedelta(minutes=5)
 _REF = re.compile(r"[0-9a-f]{16}")

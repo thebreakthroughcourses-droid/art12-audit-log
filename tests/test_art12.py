@@ -155,7 +155,7 @@ class TamperTests(Base):
 
     def test_early_erasure_detected_even_when_signed_by_owner(self):
         self.fake_erasure(sign_with=self.key)
-        self.assertCaught("breaks the 180-day floor")
+        self.assertCaught("breaks the 184-day floor")
 
     def test_malformed_store_fails_cleanly(self):
         (self.d / "chain.jsonl").write_text("not json\n")
@@ -179,6 +179,11 @@ class TamperTests(Base):
 
 class ErasureTests(Base):
     def test_blocked_inside_retention_floor(self):
+        with self.assertRaises(PermissionError):
+            self.log.erase_content("D0003", "subject request")
+
+    def test_182_days_is_still_locked(self):
+        self.clock.jump(182)  # can be less than six calendar months
         with self.assertRaises(PermissionError):
             self.log.erase_content("D0003", "subject request")
 

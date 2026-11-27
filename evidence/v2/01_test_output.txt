@@ -1,5 +1,5 @@
 # python3 tests/test_art12.py -v
-# Python 3.13.18, Fri Nov 27 14:41:24 UTC 2026
+# Python 3.13.18, Fri Nov 27 14:47:41 UTC 2026
 test_affected_person_limited_to_own_decision (__main__.AccessTests.test_affected_person_limited_to_own_decision) ... ok
 test_bundle_leaks_nothing_about_others (__main__.AccessTests.test_bundle_leaks_nothing_about_others) ... ok
 test_bundle_tampering_detected (__main__.AccessTests.test_bundle_tampering_detected) ... ok
@@ -14,6 +14,7 @@ test_report_after_erasure (__main__.AccessTests.test_report_after_erasure) ... o
 test_report_hides_details_when_checks_fail (__main__.AccessTests.test_report_hides_details_when_checks_fail) ... ok
 test_report_in_plain_language (__main__.AccessTests.test_report_in_plain_language) ... ok
 test_role_views (__main__.AccessTests.test_role_views) ... ok
+test_182_days_is_still_locked (__main__.ErasureTests.test_182_days_is_still_locked) ... ok
 test_after_floor_keeps_chain_valid (__main__.ErasureTests.test_after_floor_keeps_chain_valid) ... ok
 test_blocked_inside_retention_floor (__main__.ErasureTests.test_blocked_inside_retention_floor) ... ok
 test_erasure_is_all_or_nothing (__main__.ErasureTests.test_erasure_is_all_or_nothing) ... ok
@@ -38,6 +39,6 @@ test_witness_inside_store_refused (__main__.TamperTests.test_witness_inside_stor
 test_witness_refuses_second_history (__main__.TamperTests.test_witness_refuses_second_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 34 tests in 2.028s
+Ran 35 tests in 0.798s
 
 OK

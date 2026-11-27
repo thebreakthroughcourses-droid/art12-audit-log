@@ -1,5 +1,5 @@
 # python3 attack_demo.py
-# Python 3.13.18, Fri Nov 27 14:42:50 UTC 2026
+# Python 3.13.18, Fri Nov 27 14:47:42 UTC 2026
 
 [0. untouched log] ok=True
 
@@ -31,8 +31,8 @@
    - truncation: anchor at seq 100 but chain ends at 60
 
 [7. delete personal data, no record] ok=False
-   - content b7ee4ddaa22f5926 (seq 6) missing with no valid erasure event
+   - content b646c3f4c56585a3 (seq 6) missing with no valid erasure event
 
 [8. delete personal data early, add erasure record] ok=False
-   - erasure at seq 101 breaks the 180-day floor
-   - content 86e454e3fa058d7a (seq 6) missing with no valid erasure event
+   - erasure at seq 101 breaks the 184-day floor
+   - content cebfff026807b2a7 (seq 6) missing with no valid erasure event
