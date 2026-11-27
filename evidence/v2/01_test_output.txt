@@ -1,0 +1,43 @@
+# python3 tests/test_art12.py -v
+# Python 3.13.18, Fri Nov 27 14:41:24 UTC 2026
+test_affected_person_limited_to_own_decision (__main__.AccessTests.test_affected_person_limited_to_own_decision) ... ok
+test_bundle_leaks_nothing_about_others (__main__.AccessTests.test_bundle_leaks_nothing_about_others) ... ok
+test_bundle_tampering_detected (__main__.AccessTests.test_bundle_tampering_detected) ... ok
+test_cannot_claim_a_role (__main__.AccessTests.test_cannot_claim_a_role) ... ok
+test_case_grant_is_per_person (__main__.AccessTests.test_case_grant_is_per_person) ... ok
+test_every_request_is_logged (__main__.AccessTests.test_every_request_is_logged) ... ok
+test_history_moved_past_old_anchors_detected (__main__.AccessTests.test_history_moved_past_old_anchors_detected)
+Owner changes a decision, moves it after the last old anchor, re-signs and ... ok
+test_known_limit_hidden_entry_is_not_detected (__main__.AccessTests.test_known_limit_hidden_entry_is_not_detected)
+Documents a limit: whoever builds the extract can hide a related entry as a ... ok
+test_report_after_erasure (__main__.AccessTests.test_report_after_erasure) ... ok
+test_report_hides_details_when_checks_fail (__main__.AccessTests.test_report_hides_details_when_checks_fail) ... ok
+test_report_in_plain_language (__main__.AccessTests.test_report_in_plain_language) ... ok
+test_role_views (__main__.AccessTests.test_role_views) ... ok
+test_after_floor_keeps_chain_valid (__main__.ErasureTests.test_after_floor_keeps_chain_valid) ... ok
+test_blocked_inside_retention_floor (__main__.ErasureTests.test_blocked_inside_retention_floor) ... ok
+test_erasure_is_all_or_nothing (__main__.ErasureTests.test_erasure_is_all_or_nothing) ... ok
+test_floor_cannot_be_lowered (__main__.ErasureTests.test_floor_cannot_be_lowered) ... ok
+test_clean_chain_verifies (__main__.TamperTests.test_clean_chain_verifies) ... ok
+test_content_deleted_without_erasure_detected (__main__.TamperTests.test_content_deleted_without_erasure_detected) ... ok
+test_content_edited_detected (__main__.TamperTests.test_content_edited_detected) ... ok
+test_coverage_finds_omissions (__main__.TamperTests.test_coverage_finds_omissions) ... ok
+test_deleted_entry_detected (__main__.TamperTests.test_deleted_entry_detected) ... ok
+test_early_erasure_detected_even_when_signed_by_owner (__main__.TamperTests.test_early_erasure_detected_even_when_signed_by_owner) ... ok
+test_edit_detected (__main__.TamperTests.test_edit_detected) ... ok
+test_malformed_store_fails_cleanly (__main__.TamperTests.test_malformed_store_fails_cleanly) ... ok
+test_no_anchor_is_never_ok (__main__.TamperTests.test_no_anchor_is_never_ok) ... ok
+test_public_record_cannot_write_reserved_events (__main__.TamperTests.test_public_record_cannot_write_reserved_events) ... ok
+test_rewrite_resigned_with_another_key (__main__.TamperTests.test_rewrite_resigned_with_another_key) ... ok
+test_rewrite_with_local_checkpoints_deleted (__main__.TamperTests.test_rewrite_with_local_checkpoints_deleted) ... ok
+test_truncation_with_local_checkpoints_trimmed (__main__.TamperTests.test_truncation_with_local_checkpoints_trimmed) ... ok
+test_two_writers_do_not_fork_the_chain (__main__.TamperTests.test_two_writers_do_not_fork_the_chain) ... ok
+test_unanchored_tail_is_reported (__main__.TamperTests.test_unanchored_tail_is_reported) ... ok
+test_unsigned_fake_erasure_detected (__main__.TamperTests.test_unsigned_fake_erasure_detected) ... ok
+test_witness_inside_store_refused (__main__.TamperTests.test_witness_inside_store_refused) ... ok
+test_witness_refuses_second_history (__main__.TamperTests.test_witness_refuses_second_history) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 2.028s
+
+OK

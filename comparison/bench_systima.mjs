@@ -1,7 +1,8 @@
-import { AuditLogger, AuditLogReader } from './aiact-audit-log/dist/index.js'
+import { AuditLogger, AuditLogReader } from '@systima/aiact-audit-log'
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+// Setup: cd comparison && npm install && node bench_systima.mjs
 const N = 10000
 const dir = mkdtempSync(join(tmpdir(), 'systima-'))
 const cfg = { systemId: 'bench', storage: { type: 'filesystem', directory: dir }, integrity: { hmacKey: 'bench-key' } }

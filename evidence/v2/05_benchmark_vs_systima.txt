@@ -1,0 +1,33 @@
+# Side by side, same machine, same session. @systima/aiact-audit-log 0.2.0 (HMAC chain, batches of 100, no fsync), node v22.23.5, 5 runs
+# Python 3.13.18, Fri Nov 27 14:42:50 UTC 2026
+## run 1
+entries              10000
+write (batched 100)  0.96s -> 10,432 entries/s
+full verify          0.17s  result={"valid":true,"entriesChecked":10000,"firstBreak":null}
+disk                 5.7 MB (567 bytes/entry)
+## run 2
+entries              10000
+write (batched 100)  0.96s -> 10,420 entries/s
+full verify          0.12s  result={"valid":true,"entriesChecked":10000,"firstBreak":null}
+disk                 5.7 MB (567 bytes/entry)
+## run 3
+entries              10000
+write (batched 100)  0.85s -> 11,718 entries/s
+full verify          0.17s  result={"valid":true,"entriesChecked":10000,"firstBreak":null}
+disk                 5.7 MB (567 bytes/entry)
+## run 4
+entries              10000
+write (batched 100)  0.91s -> 10,982 entries/s
+full verify          0.12s  result={"valid":true,"entriesChecked":10000,"firstBreak":null}
+disk                 5.7 MB (567 bytes/entry)
+## run 5
+entries              10000
+write (batched 100)  0.96s -> 10,410 entries/s
+full verify          0.16s  result={"valid":true,"entriesChecked":10000,"firstBreak":null}
+disk                 5.7 MB (567 bytes/entry)
+
+## this build, same session (the two do not do identical work per entry)
+Python 3.13.18 on Linux x86_64
+10000 entries, 7 runs each; median (min to max)
+fsync ON   write 1,219 entries/s (1,143 to 2,327)  verify 0.48s (0.41 to 0.50)  661 bytes/entry
+fsync OFF  write 4,557 entries/s (2,610 to 5,414)  verify 0.42s (0.38 to 0.50)  661 bytes/entry

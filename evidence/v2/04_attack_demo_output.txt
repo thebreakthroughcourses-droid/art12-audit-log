@@ -1,0 +1,38 @@
+# python3 attack_demo.py
+# Python 3.13.18, Fri Nov 27 14:42:50 UTC 2026
+
+[0. untouched log] ok=True
+
+[1. change REJECTED to APPROVED] ok=False
+   - entry hash mismatch at seq 11
+
+[2. delete one entry] ok=False
+   - seq gap or reorder at position 41 (seq 42)
+   - broken link at seq 42
+   ... 66 errors total
+
+[3. cut the last 40 entries] ok=False
+   - truncation: anchor at seq 75 but chain ends at 60
+   - truncation: anchor at seq 100 but chain ends at 60
+   ... 4 errors total
+
+[4. forge, then recompute every hash] ok=False
+   - chain rewritten before anchor seq 25
+   - chain rewritten before anchor seq 50
+   ... 8 errors total
+
+[5. attack 4, then delete local checkpoints] ok=False
+   - chain rewritten before anchor seq 25
+   - chain rewritten before anchor seq 50
+   ... 4 errors total
+
+[6. cut entries AND their local checkpoints] ok=False
+   - truncation: anchor at seq 75 but chain ends at 60
+   - truncation: anchor at seq 100 but chain ends at 60
+
+[7. delete personal data, no record] ok=False
+   - content b7ee4ddaa22f5926 (seq 6) missing with no valid erasure event
+
+[8. delete personal data early, add erasure record] ok=False
+   - erasure at seq 101 breaks the 180-day floor
+   - content 86e454e3fa058d7a (seq 6) missing with no valid erasure event

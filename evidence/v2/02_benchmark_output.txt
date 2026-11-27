@@ -1,0 +1,6 @@
+# python3 benchmark.py
+# Python 3.13.18, Fri Nov 27 14:41:26 UTC 2026
+Python 3.13.18 on Linux x86_64
+10000 entries, 7 runs each; median (min to max)
+fsync ON   write 1,221 entries/s (1,072 to 1,655)  verify 0.43s (0.39 to 0.46)  661 bytes/entry
+fsync OFF  write 3,652 entries/s (3,210 to 4,212)  verify 0.38s (0.36 to 0.40)  661 bytes/entry
