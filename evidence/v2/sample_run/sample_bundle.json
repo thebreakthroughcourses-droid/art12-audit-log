@@ -1,0 +1,534 @@
+{
+  "format": 2,
+  "system_id": "loan-screener-v1",
+  "decision_id": "D0012",
+  "entries": [
+    {
+      "seq": 1,
+      "ts": "2025-01-06T09:03:00+00:00",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "body_hash": "ca393b7f6aa63f9b15fd9d7ce41b12de65adee4c66cba2b57f41c58cf7d81d64",
+      "hash": "6391a9ec286767bcb785c04c76ac4155ee873c16db11e6d0b0849eef08c269e3"
+    },
+    {
+      "seq": 2,
+      "ts": "2025-01-06T09:06:00+00:00",
+      "prev_hash": "6391a9ec286767bcb785c04c76ac4155ee873c16db11e6d0b0849eef08c269e3",
+      "body_hash": "3a190df6f39d39677a3f3a698775f7f1fb67ace6099655b4e71d0a5b7cfe6899",
+      "hash": "b21e966d0223a901e537b1793b5a83e1961081b505dfec4597120a41cfe9853d"
+    },
+    {
+      "seq": 3,
+      "ts": "2025-01-06T09:09:00+00:00",
+      "prev_hash": "b21e966d0223a901e537b1793b5a83e1961081b505dfec4597120a41cfe9853d",
+      "body_hash": "1fb70bf6250693b8d583271edb29e7c6155d82704bb4552095184e68509af667",
+      "hash": "bac4fd0067625d74d478a0fdb4a0c0f83462f01b5183526c3573592afd6a42a7"
+    },
+    {
+      "seq": 4,
+      "ts": "2025-01-06T09:12:00+00:00",
+      "prev_hash": "bac4fd0067625d74d478a0fdb4a0c0f83462f01b5183526c3573592afd6a42a7",
+      "body_hash": "fb3c8421e03b0a366d37c262e542fd9fccf9eb28d32dcd6c783c6fcff3810244",
+      "hash": "1bbb2cccd8a7cef8c7132f670e0cdcc7844f1bfe4eab58392614fed160a05fce"
+    },
+    {
+      "seq": 5,
+      "ts": "2025-01-06T09:15:00+00:00",
+      "prev_hash": "1bbb2cccd8a7cef8c7132f670e0cdcc7844f1bfe4eab58392614fed160a05fce",
+      "body_hash": "59e114bef1b45235032c9af5410e816cb5b31dbc9793e8280139c6e1d233a935",
+      "hash": "b923586827aaf61fcb519b678ddf2fb2435d67366c705d21a82f192cdfcb8752"
+    },
+    {
+      "seq": 6,
+      "ts": "2025-01-06T09:18:00+00:00",
+      "prev_hash": "b923586827aaf61fcb519b678ddf2fb2435d67366c705d21a82f192cdfcb8752",
+      "body_hash": "0303ed90ff83a0f139e2a555407f77387434369c44b2d04f2822059211919a44",
+      "hash": "97ed59dbff218d86c87e2ae543c4e08b87aa2fe550b004a73409fe4e3486f20b"
+    },
+    {
+      "seq": 7,
+      "ts": "2025-01-06T09:21:00+00:00",
+      "prev_hash": "97ed59dbff218d86c87e2ae543c4e08b87aa2fe550b004a73409fe4e3486f20b",
+      "body_hash": "32e9dd15530613dae172ed63c01743e16467813b0aba87d6339af73a8f9e989d",
+      "hash": "c49d4a5f7e19b2cd92aadf2c8608970c52a1e78487b8ac5348ae26a2bf0629ec"
+    },
+    {
+      "seq": 8,
+      "ts": "2025-01-06T09:24:00+00:00",
+      "prev_hash": "c49d4a5f7e19b2cd92aadf2c8608970c52a1e78487b8ac5348ae26a2bf0629ec",
+      "body_hash": "aec600a4527cd1aa6712742f712576c0e1c9590250a25e861ca875e920dec976",
+      "hash": "3c15562acbda80905f4ec149823d8e1dfae38f50a9b97911dd1bbbc06699d75b"
+    },
+    {
+      "seq": 9,
+      "ts": "2025-01-06T09:27:00+00:00",
+      "prev_hash": "3c15562acbda80905f4ec149823d8e1dfae38f50a9b97911dd1bbbc06699d75b",
+      "body_hash": "21eeaf8b73c3d92d12fe8d7a43d43bf503f84316c308eeb4062d586ef5d6d660",
+      "hash": "acc358b17ff3e6cef9aef606383f9c4a58b131f39f365018b4b0a3536f21236e"
+    },
+    {
+      "seq": 10,
+      "ts": "2025-01-06T09:30:00+00:00",
+      "prev_hash": "acc358b17ff3e6cef9aef606383f9c4a58b131f39f365018b4b0a3536f21236e",
+      "body_hash": "7a44ce6ba96368bd2321323f4db1678c34e0208b4695d45ae9e6f6e50e6b38b0",
+      "hash": "2379c8211384f5657003dc25e7f48ad7c9d7721c24e0bfcd37474ca612f9257f"
+    },
+    {
+      "seq": 11,
+      "ts": "2025-01-06T09:33:00+00:00",
+      "prev_hash": "2379c8211384f5657003dc25e7f48ad7c9d7721c24e0bfcd37474ca612f9257f",
+      "body_hash": "da9a28bbcf19809477cdb94f1df841212ed1b685d3b57ef2bb8657047dd94d17",
+      "hash": "4964f928f4025a8b8d64a92d9d2d865bc652872685cdfad11583dc0cfde1ebcd"
+    },
+    {
+      "seq": 12,
+      "ts": "2025-01-06T09:36:00+00:00",
+      "prev_hash": "4964f928f4025a8b8d64a92d9d2d865bc652872685cdfad11583dc0cfde1ebcd",
+      "body_hash": "b1dbf68e172c7f342afbd9d0e794675c469467cab1d5f4be495649b1732d6582",
+      "hash": "3761b8fc49bebcfbcc451c2e1e7ea530bac3859b7b135081a4ded8e7a94bbc5d"
+    },
+    {
+      "body": {
+        "content_commitment": "a8486bdc840b003f6c038c26021a20901f835e4edaf283e3efbb53c6cee8e2f5",
+        "content_ref": "e5b1e48606bad560",
+        "decision_id": "D0012",
+        "event_type": "inference",
+        "latency_ms": 41,
+        "model_id": "credit-1.4",
+        "nonce": "2c7f032da580fbef581dfe41b3ddbd8f",
+        "params": {
+          "threshold": 0.7
+        },
+        "system_id": "loan-screener-v1"
+      },
+      "body_hash": "427d91864abf8839dff82535668a36e49e38f500cda742bea55db4fef3f26dfa",
+      "hash": "0e5bae122fe95fcfa18df45fa1fa8b68d4d8984a81bfd98fd15da4127e3f9b30",
+      "prev_hash": "3761b8fc49bebcfbcc451c2e1e7ea530bac3859b7b135081a4ded8e7a94bbc5d",
+      "seq": 13,
+      "ts": "2025-01-06T09:39:00+00:00"
+    },
+    {
+      "body": {
+        "content_commitment": null,
+        "content_ref": null,
+        "decision_id": "D0012",
+        "event_type": "human_override",
+        "latency_ms": null,
+        "model_id": null,
+        "nonce": "d1b945505ba3b453ef6e29cc38aab91f",
+        "params": {
+          "outcome": "rejection upheld",
+          "reviewer_role": "credit officer"
+        },
+        "system_id": "loan-screener-v1"
+      },
+      "body_hash": "d25ed266ffbb43c61d02611f8841d85727c2c09b11176c6b7be4dfde7a85e143",
+      "hash": "6eeba762bb6a79dac3c6e223ed3e97e3b4bf33c4b35fd37ec6c3dcb6653900cf",
+      "prev_hash": "0e5bae122fe95fcfa18df45fa1fa8b68d4d8984a81bfd98fd15da4127e3f9b30",
+      "seq": 14,
+      "ts": "2025-01-06T09:42:00+00:00"
+    },
+    {
+      "seq": 15,
+      "ts": "2025-01-06T09:45:00+00:00",
+      "prev_hash": "6eeba762bb6a79dac3c6e223ed3e97e3b4bf33c4b35fd37ec6c3dcb6653900cf",
+      "body_hash": "9e0a89630420a285e74ae5d5ccaac31022974e6c86646f82c041dd1b92982050",
+      "hash": "93b4ee4a3954b5a1d4bb163f1568d5998e1ee00d573a2e0f445c9bf4acf2a80c"
+    },
+    {
+      "seq": 16,
+      "ts": "2025-01-06T09:48:00+00:00",
+      "prev_hash": "93b4ee4a3954b5a1d4bb163f1568d5998e1ee00d573a2e0f445c9bf4acf2a80c",
+      "body_hash": "e7544570edb5ac9e9b1314f63f65a08c82048c0ebf09a1fef32ec77cdcfb3e53",
+      "hash": "3619d8d5324cd413c5528ff7c31edbe3bb95c0d6c7e42792c40f9438f33c54e4"
+    },
+    {
+      "seq": 17,
+      "ts": "2025-01-06T09:51:00+00:00",
+      "prev_hash": "3619d8d5324cd413c5528ff7c31edbe3bb95c0d6c7e42792c40f9438f33c54e4",
+      "body_hash": "54885c8e2fbc1bccc5ec8d1ee43a502a57027b731551ae8232bbe9f0fca98256",
+      "hash": "e7e9e76b1aa3eeafa8684b3d0abc1fceb24e5a4a781c4a1860e73ef019f36c5d"
+    },
+    {
+      "seq": 18,
+      "ts": "2025-01-06T09:54:00+00:00",
+      "prev_hash": "e7e9e76b1aa3eeafa8684b3d0abc1fceb24e5a4a781c4a1860e73ef019f36c5d",
+      "body_hash": "dd907761aeb5df5b5349cae85eaa59be73990bd3fc2772292d010b6c3c195449",
+      "hash": "008a7696ced5dca65c79f3d883aca9fec0c8f7f1352e36c8a4624fba58c31467"
+    },
+    {
+      "seq": 19,
+      "ts": "2025-01-06T09:57:00+00:00",
+      "prev_hash": "008a7696ced5dca65c79f3d883aca9fec0c8f7f1352e36c8a4624fba58c31467",
+      "body_hash": "53e8aa25a67a015a172e587ebae236dd74ed35600a87289ea54b9f9dff8e3639",
+      "hash": "dc7ff988875c68fc50300421e7cf7695bae9c516d4acab690c3e9add5a745e21"
+    },
+    {
+      "seq": 20,
+      "ts": "2025-01-06T10:00:00+00:00",
+      "prev_hash": "dc7ff988875c68fc50300421e7cf7695bae9c516d4acab690c3e9add5a745e21",
+      "body_hash": "e349c54dcd22f7f068b5e152a15123ba2b005aa452a0c1aa5a8507d2b84c7552",
+      "hash": "489a3d2cf178ed86efcd96c6870b53add7fe954f7e21697da8842f009f4829ab"
+    },
+    {
+      "seq": 21,
+      "ts": "2025-01-06T10:03:00+00:00",
+      "prev_hash": "489a3d2cf178ed86efcd96c6870b53add7fe954f7e21697da8842f009f4829ab",
+      "body_hash": "108a033cccf5c8e970eee55d1fc5abc473db0dc60a22475e2ec99240a67051c1",
+      "hash": "a710503e99a30dbd460d3c754b895d01a3a6af0692bc7ee8fb32ddbc94485a6f"
+    },
+    {
+      "seq": 22,
+      "ts": "2025-01-06T10:06:00+00:00",
+      "prev_hash": "a710503e99a30dbd460d3c754b895d01a3a6af0692bc7ee8fb32ddbc94485a6f",
+      "body_hash": "2beca4ba102d511c5e9b07116cd0171b91b8317b94b86ecb6d1eae286d909fc3",
+      "hash": "c773c81344e10f2e607f1903d97ec39508df45ded2f631fd57dcc4ab13fe208d"
+    },
+    {
+      "seq": 23,
+      "ts": "2025-01-06T10:09:00+00:00",
+      "prev_hash": "c773c81344e10f2e607f1903d97ec39508df45ded2f631fd57dcc4ab13fe208d",
+      "body_hash": "353f86fa12a6276d84ba709d05e97dd927722e0e48c343b8ea695632180efe33",
+      "hash": "6dfcad756acc8c01b4bc3b2b21961cbab9dbaca7ab464e3bdded3a80e29d6ed1"
+    },
+    {
+      "seq": 24,
+      "ts": "2025-01-06T10:12:00+00:00",
+      "prev_hash": "6dfcad756acc8c01b4bc3b2b21961cbab9dbaca7ab464e3bdded3a80e29d6ed1",
+      "body_hash": "ddcd505c36639d9be5c26972cdfd75938c12dc9e85e7b1825cee94b7b892c286",
+      "hash": "9e14a4f4c5c2787d2adf144a46cf4b73b6ae16c944b34bf1e73813c128bd9c66"
+    },
+    {
+      "seq": 25,
+      "ts": "2025-01-06T10:15:00+00:00",
+      "prev_hash": "9e14a4f4c5c2787d2adf144a46cf4b73b6ae16c944b34bf1e73813c128bd9c66",
+      "body_hash": "ca973efcd2d04a2b0b7cb77f08e180e25bf4a3e81a6d356d02f0342b10984f22",
+      "hash": "7ed865d6c35bdea437ce9e61b62fe5eb1619afa8c04340efebe5ab3b308da03f"
+    },
+    {
+      "seq": 26,
+      "ts": "2025-01-06T10:21:00+00:00",
+      "prev_hash": "7ed865d6c35bdea437ce9e61b62fe5eb1619afa8c04340efebe5ab3b308da03f",
+      "body_hash": "cc2d309ae78f7f96cfa274d2a8cc917be13596c347493d57b76052486f294654",
+      "hash": "450453b83fc069716eb2a8102c40d273a85e7263ade08eee58bddb0e90ba990d"
+    },
+    {
+      "seq": 27,
+      "ts": "2025-01-06T10:24:00+00:00",
+      "prev_hash": "450453b83fc069716eb2a8102c40d273a85e7263ade08eee58bddb0e90ba990d",
+      "body_hash": "582eb6429b3b58d1443b8d8b11e8ba1e044700dbaa041b9a9e3bfb2a8cfc2e1f",
+      "hash": "3705c6b4eb24908271a63566d25d49554f47fd3bb4980725c8b50fcbffef3b8b"
+    },
+    {
+      "seq": 28,
+      "ts": "2025-01-06T10:27:00+00:00",
+      "prev_hash": "3705c6b4eb24908271a63566d25d49554f47fd3bb4980725c8b50fcbffef3b8b",
+      "body_hash": "6a1fa07247a1a5e54ec65ae8de9380a38565d14a94e9bdb056ac12f7fb5cc533",
+      "hash": "2ea38571bb4c275ec0f82fc26e7adc6503315b977f52401d0d3cc1fa7daf4e4f"
+    },
+    {
+      "seq": 29,
+      "ts": "2025-01-06T10:30:00+00:00",
+      "prev_hash": "2ea38571bb4c275ec0f82fc26e7adc6503315b977f52401d0d3cc1fa7daf4e4f",
+      "body_hash": "0c2df19cf36b315ffb80fd673b7e93ad35bd8ac0992648686777084e27eb3da8",
+      "hash": "b126f407d0add074e781722b79da2e653497d44d0a3b52f8401a8416e6bb3318"
+    },
+    {
+      "seq": 30,
+      "ts": "2025-01-06T10:33:00+00:00",
+      "prev_hash": "b126f407d0add074e781722b79da2e653497d44d0a3b52f8401a8416e6bb3318",
+      "body_hash": "c360b38d3b55b2006bb0191977558f04ec314a341aa850649f013db0b2678be0",
+      "hash": "4a943cf7a975541e776bc9d050129f3aabf035f67daa9161354dbca084b7ecb8"
+    },
+    {
+      "seq": 31,
+      "ts": "2025-01-06T10:36:00+00:00",
+      "prev_hash": "4a943cf7a975541e776bc9d050129f3aabf035f67daa9161354dbca084b7ecb8",
+      "body_hash": "aa310622682e62d1d05434c12c71003eb65c79c76671681c83697d0cf1cb9e0f",
+      "hash": "7f18aca45a35fc7cc89d18e3889f644a5fda7c205a46947a4e502e65d31002f6"
+    },
+    {
+      "seq": 32,
+      "ts": "2025-01-06T10:39:00+00:00",
+      "prev_hash": "7f18aca45a35fc7cc89d18e3889f644a5fda7c205a46947a4e502e65d31002f6",
+      "body_hash": "88c08cbbed03f7e66d64babf0eec6eac1c5de9d910aea570d49b9a53d157792c",
+      "hash": "5a953632e834c5a6f110d0e34f0a5f5f31fa3ae184fe86f0514591511d2c5f44"
+    },
+    {
+      "seq": 33,
+      "ts": "2025-01-06T10:42:00+00:00",
+      "prev_hash": "5a953632e834c5a6f110d0e34f0a5f5f31fa3ae184fe86f0514591511d2c5f44",
+      "body_hash": "4395192941e165e0a2f0f12faa8a28ce9ac2e3eaa61f10dea7535a7fc2a867bb",
+      "hash": "315262b5624d4713108678927074b37fe25a16bde38e422815da1f21022eb4ad"
+    },
+    {
+      "seq": 34,
+      "ts": "2025-01-06T10:45:00+00:00",
+      "prev_hash": "315262b5624d4713108678927074b37fe25a16bde38e422815da1f21022eb4ad",
+      "body_hash": "0ea7adb18e8cbece39a0d14d28181710ab5185bcc6e8dff8b9e16b55d3438dae",
+      "hash": "1955112b0cd0e92f007d76054b1bd19bd37ab4442b89e347cff31df1a92c64d2"
+    },
+    {
+      "seq": 35,
+      "ts": "2025-01-06T10:48:00+00:00",
+      "prev_hash": "1955112b0cd0e92f007d76054b1bd19bd37ab4442b89e347cff31df1a92c64d2",
+      "body_hash": "8036a8e1e00eb2b4cf5839af7b71be4b6e1b07d6f452aeaab43a4a44fa21596c",
+      "hash": "c55eb9534532608defc20004ca3522216965a9aeedc7071f51b496bf830cbc6a"
+    },
+    {
+      "seq": 36,
+      "ts": "2025-01-06T10:51:00+00:00",
+      "prev_hash": "c55eb9534532608defc20004ca3522216965a9aeedc7071f51b496bf830cbc6a",
+      "body_hash": "b9ee3d7206466a738fd93ea66dd2ce59d0d2f0cfa85b0156301d03625407f8d2",
+      "hash": "3da4f453070de78d2471a87a59677641c13fbf19651b91421970e881b316cccf"
+    },
+    {
+      "seq": 37,
+      "ts": "2025-01-06T10:54:00+00:00",
+      "prev_hash": "3da4f453070de78d2471a87a59677641c13fbf19651b91421970e881b316cccf",
+      "body_hash": "5288024fee377ad23150f05cabdb9a7bb9923b6883861c616b545539dfd6337a",
+      "hash": "4f72bb223d2070c796ddab122f07326d8d07736a27032a39e308ee0b32feac80"
+    },
+    {
+      "seq": 38,
+      "ts": "2025-01-06T10:57:00+00:00",
+      "prev_hash": "4f72bb223d2070c796ddab122f07326d8d07736a27032a39e308ee0b32feac80",
+      "body_hash": "3614b99a727a76930714c4ed8b169399ebbf51fc3d7e371d425dc39a24774090",
+      "hash": "62790be9c48662d85c777db347c25b405f9fb5a03e597fd201acee9d7d05eb2e"
+    },
+    {
+      "seq": 39,
+      "ts": "2025-01-06T11:00:00+00:00",
+      "prev_hash": "62790be9c48662d85c777db347c25b405f9fb5a03e597fd201acee9d7d05eb2e",
+      "body_hash": "5d10e37b0d2dc183382eb207b8c94f9c6470217318d9aafc5cc5efafc0dcb399",
+      "hash": "2c4cd79f53032bc2a9a42c0bf8eec7705764b75e2dffe0175051b05e0896d518"
+    },
+    {
+      "seq": 40,
+      "ts": "2025-01-06T11:03:00+00:00",
+      "prev_hash": "2c4cd79f53032bc2a9a42c0bf8eec7705764b75e2dffe0175051b05e0896d518",
+      "body_hash": "e7325b0e874900007a4a4b6f79d0b3cebaf967eec6667f4d9b151df21b960a7b",
+      "hash": "f10ed0f877101dbba703d16c425de080ba444ad573b764917d5fd5f91445acd6"
+    },
+    {
+      "seq": 41,
+      "ts": "2025-01-06T11:06:00+00:00",
+      "prev_hash": "f10ed0f877101dbba703d16c425de080ba444ad573b764917d5fd5f91445acd6",
+      "body_hash": "e4adf063d60005b69983ec2dc87a9119836941800cbfa06c43d4d0bbbb4af103",
+      "hash": "4bedac76351a3319e1408fb4682fac2f5cf11649b8acf18c2369c2b582aa447a"
+    },
+    {
+      "seq": 42,
+      "ts": "2025-01-06T11:09:00+00:00",
+      "prev_hash": "4bedac76351a3319e1408fb4682fac2f5cf11649b8acf18c2369c2b582aa447a",
+      "body_hash": "618fd6665a05b715d4a3751a9f7a44faf3601038fa6b4a5eb54d0426767704ad",
+      "hash": "84d8a362173dfe605f334122091351a341182b35fb2bc58f3524997336e87824"
+    },
+    {
+      "seq": 43,
+      "ts": "2025-01-06T11:12:00+00:00",
+      "prev_hash": "84d8a362173dfe605f334122091351a341182b35fb2bc58f3524997336e87824",
+      "body_hash": "5cfb67d907081b7569f808dcfdbd6c43ed6aac847241ec14a153258bbc1f9331",
+      "hash": "186808bd36578a3ef15158922def1fb1e17c74cafb9b0c039dcff57023416a3a"
+    },
+    {
+      "seq": 44,
+      "ts": "2025-01-06T11:15:00+00:00",
+      "prev_hash": "186808bd36578a3ef15158922def1fb1e17c74cafb9b0c039dcff57023416a3a",
+      "body_hash": "06de995e1f090d3117554f3b3efd34d07300f0dc42b6e7f9068576e8cdccb844",
+      "hash": "6a7c7b373b81dfa37ad98585e9cb473bda8e6b64b8156edb072f1450b19264f2"
+    },
+    {
+      "seq": 45,
+      "ts": "2025-01-06T11:18:00+00:00",
+      "prev_hash": "6a7c7b373b81dfa37ad98585e9cb473bda8e6b64b8156edb072f1450b19264f2",
+      "body_hash": "30804c7981944bfff782f6b71d072cdbed884b5245ccd79d467a40470553957c",
+      "hash": "6cf3202549753e96153965db9b53d8a096fee66d1cf34cfffeccca42bf7939bc"
+    },
+    {
+      "seq": 46,
+      "ts": "2025-01-06T11:21:00+00:00",
+      "prev_hash": "6cf3202549753e96153965db9b53d8a096fee66d1cf34cfffeccca42bf7939bc",
+      "body_hash": "1f3075b40754900db29b414fb1f735f28e818c721b0f486010ad33600785ac47",
+      "hash": "5fbdef5906e71a9ddac93140d13a83cb4a6e59c2c737ca52c988363db213cb95"
+    },
+    {
+      "seq": 47,
+      "ts": "2025-01-06T11:24:00+00:00",
+      "prev_hash": "5fbdef5906e71a9ddac93140d13a83cb4a6e59c2c737ca52c988363db213cb95",
+      "body_hash": "6fb845ac4199abf11c3b8388e0ab4b6f03d33260b4796d29dd8c7790e98cd01c",
+      "hash": "d83eca6e3fc18d289e13c956fd5ba6b9e1e0af85e92e40842745ad3f463970df"
+    },
+    {
+      "seq": 48,
+      "ts": "2025-01-06T11:27:00+00:00",
+      "prev_hash": "d83eca6e3fc18d289e13c956fd5ba6b9e1e0af85e92e40842745ad3f463970df",
+      "body_hash": "5928d7ad24284b68fcaf32b004d22e2fa51a549ba7068306ca004fefb000e092",
+      "hash": "ea8419fec11dff3a8cfe769f14c709b108a596a4e6b4024d1ec367c14f56e2f5"
+    },
+    {
+      "seq": 49,
+      "ts": "2025-01-06T11:30:00+00:00",
+      "prev_hash": "ea8419fec11dff3a8cfe769f14c709b108a596a4e6b4024d1ec367c14f56e2f5",
+      "body_hash": "dfda6580b874e9173661441c365ff1cebcccb9d597b34bb8ac4e66565f31dee8",
+      "hash": "e908b8b30e3662700dab6c1f8ed38cad36bb6dc59f327734a823e1e0211b6bdd"
+    },
+    {
+      "seq": 50,
+      "ts": "2025-01-06T11:33:00+00:00",
+      "prev_hash": "e908b8b30e3662700dab6c1f8ed38cad36bb6dc59f327734a823e1e0211b6bdd",
+      "body_hash": "c7b540418ed1a66a40d28c1b55908253cec0be16ce4ad48d78c69fda3bb2dc25",
+      "hash": "4b423346d5cb21cf9ff920a66aba3e8d4baf4a1920929d016ce75b9d39dee339"
+    },
+    {
+      "seq": 51,
+      "ts": "2025-01-06T11:39:00+00:00",
+      "prev_hash": "4b423346d5cb21cf9ff920a66aba3e8d4baf4a1920929d016ce75b9d39dee339",
+      "body_hash": "a7a8ad3ae79d37d2544bb1dbedbeae0e83b02f637046df0dc04528fea70ad1e5",
+      "hash": "acfc9b3b74d846faeb624a565c11fde1f7fee7bd68ed47820c8b0a5bb42cf71a"
+    },
+    {
+      "seq": 52,
+      "ts": "2025-01-06T11:42:00+00:00",
+      "prev_hash": "acfc9b3b74d846faeb624a565c11fde1f7fee7bd68ed47820c8b0a5bb42cf71a",
+      "body_hash": "019a99800e7b0816ce130545e434b32a229f7705fb02cc392e8d9a279d8e762d",
+      "hash": "691eaecd4b9ac99f08217cc4ec187adc7026982dde4bc3456f09634e0db774c1"
+    },
+    {
+      "seq": 53,
+      "ts": "2025-01-06T11:45:00+00:00",
+      "prev_hash": "691eaecd4b9ac99f08217cc4ec187adc7026982dde4bc3456f09634e0db774c1",
+      "body_hash": "622a93ec5721fea18dc531bf7d3e89f78e8630edbb144aa07623193b2e5e82ff",
+      "hash": "2b94abe892255f75fbec7a640b0ac0eca391f1090bdeaf5d5281392071b28624"
+    },
+    {
+      "seq": 54,
+      "ts": "2025-01-06T11:48:00+00:00",
+      "prev_hash": "2b94abe892255f75fbec7a640b0ac0eca391f1090bdeaf5d5281392071b28624",
+      "body_hash": "e220e4e9215d1926fb64382c3106d1f3ee8598e83f5455b1e3f6e4f8166cb250",
+      "hash": "76883b4c89a70ffc7b30852aafd42f50d2cf9822bf45984e5254e9334e614675"
+    },
+    {
+      "seq": 55,
+      "ts": "2025-01-06T11:51:00+00:00",
+      "prev_hash": "76883b4c89a70ffc7b30852aafd42f50d2cf9822bf45984e5254e9334e614675",
+      "body_hash": "9b3ffb959e0736c4f053daba2842c952cfd450b7be6f1050b9aa9263fedca32b",
+      "hash": "97a65f339a6bf666d2a9154bc9820a0cac4de1940270148be57aed48947d01b6"
+    },
+    {
+      "seq": 56,
+      "ts": "2025-01-06T11:54:00+00:00",
+      "prev_hash": "97a65f339a6bf666d2a9154bc9820a0cac4de1940270148be57aed48947d01b6",
+      "body_hash": "a80329d7132c0ec6986725f5944ecbdee0a0d9b78c6c892fc014825a5fd86a58",
+      "hash": "e0501ae71c657d7e37454205b6c94c29384689a5ba58a95f2fc50c4977ead476"
+    },
+    {
+      "seq": 57,
+      "ts": "2025-01-06T11:57:00+00:00",
+      "prev_hash": "e0501ae71c657d7e37454205b6c94c29384689a5ba58a95f2fc50c4977ead476",
+      "body_hash": "32dede7d84078030f92017d96d1447bd5c3534b088cce6aff94263e74f12625b",
+      "hash": "128226a734a10bbea3e8dd979cbb3c02a7fb7ca0d4e2572dbc24dd8de4d5e7fd"
+    },
+    {
+      "seq": 58,
+      "ts": "2025-01-06T12:00:00+00:00",
+      "prev_hash": "128226a734a10bbea3e8dd979cbb3c02a7fb7ca0d4e2572dbc24dd8de4d5e7fd",
+      "body_hash": "80a82645283dddefa08d8089f847ff0f4bf4f8370b6ca54ffc9009949504de30",
+      "hash": "62c9ba5bb17f8b46e7c4d9e6155dc592e46736dac9ceebbeb0c8be09fdfa98de"
+    },
+    {
+      "seq": 59,
+      "ts": "2025-01-06T12:03:00+00:00",
+      "prev_hash": "62c9ba5bb17f8b46e7c4d9e6155dc592e46736dac9ceebbeb0c8be09fdfa98de",
+      "body_hash": "33b01140e22a9a95d5894b6c79d08243c8cffecd3a9b6e192d2a8d0e54036db1",
+      "hash": "94d61c4e18afb4f8947583fbcd5be0e3af182d135d2cefa38ad67347794e7329"
+    },
+    {
+      "seq": 60,
+      "ts": "2025-01-06T12:06:00+00:00",
+      "prev_hash": "94d61c4e18afb4f8947583fbcd5be0e3af182d135d2cefa38ad67347794e7329",
+      "body_hash": "22f551163a93dbb80ec3b39c7faf016755309b4ec1dc9515b1ed7b32de9b2ee2",
+      "hash": "364079d04ae8e5d5b03565e57b0f00361915727a6d4ab48caf59a34fb621f06b"
+    },
+    {
+      "seq": 61,
+      "ts": "2025-01-06T12:09:00+00:00",
+      "prev_hash": "364079d04ae8e5d5b03565e57b0f00361915727a6d4ab48caf59a34fb621f06b",
+      "body_hash": "cfef59abca543914f1f2cee7031b144eb4ed828b1f553c3c28127adbb34cd6a3",
+      "hash": "de848638c49d21fb8ea102b9fa9fce42c3a14591a3a6afd728980e7dd0ede409"
+    },
+    {
+      "seq": 62,
+      "ts": "2025-01-06T12:15:00+00:00",
+      "prev_hash": "de848638c49d21fb8ea102b9fa9fce42c3a14591a3a6afd728980e7dd0ede409",
+      "body_hash": "54f9a8e07187ad9dbe15988e20c747ef135bd2e81586e631625d2283881b520c",
+      "hash": "10f783591b1d1d45f0e7e8424d45d1961dd78c0f80a02bcf0e02584564fe5ee5"
+    },
+    {
+      "seq": 63,
+      "ts": "2025-01-06T12:18:00+00:00",
+      "prev_hash": "10f783591b1d1d45f0e7e8424d45d1961dd78c0f80a02bcf0e02584564fe5ee5",
+      "body_hash": "6a62c357b9648aeba3e6909f543ae2b74ac85fd228a48a72a48f444c790eaf5c",
+      "hash": "90a0167c89795c01dae5494893f4f18a702b41de4706c44f4da29ed805c18171"
+    },
+    {
+      "seq": 64,
+      "ts": "2025-01-06T12:21:00+00:00",
+      "prev_hash": "90a0167c89795c01dae5494893f4f18a702b41de4706c44f4da29ed805c18171",
+      "body_hash": "2dab4d5529b54456872f4d700927860637c72bad717e44037bde450a89bb814f",
+      "hash": "196d00fb3fc4621860665fe0ce09a241a0a6ce632cde8dee9968ab8f6c3d4ded"
+    },
+    {
+      "seq": 65,
+      "ts": "2025-01-06T12:24:00+00:00",
+      "prev_hash": "196d00fb3fc4621860665fe0ce09a241a0a6ce632cde8dee9968ab8f6c3d4ded",
+      "body_hash": "3a9c88612ef16634a7ba958c25d2b0dbc1d054f0c97155821815ecc8ca6f0522",
+      "hash": "13e19090cbf70391cf3aa961aa9f682b67fe5d4c41ea1b461d11a6d9189f2a54"
+    },
+    {
+      "body": {
+        "content_commitment": null,
+        "content_ref": null,
+        "decision_id": "D0012",
+        "event_type": "evidence_access",
+        "latency_ms": null,
+        "model_id": null,
+        "nonce": "15dc568afae53042da1627fdd9f3e324",
+        "params": {
+          "actor": "mei",
+          "case_id": null,
+          "content_released": true,
+          "outcome": "granted",
+          "purpose": "demo request",
+          "role": "affected_person"
+        },
+        "system_id": "loan-screener-v1"
+      },
+      "body_hash": "fb987ddeaf6f8706f67f4f31b7b73c74656e1cb2b6f52a4aa00aa314a31e092a",
+      "hash": "c170bcf66b5113f34727d2a8d75b805fe9734d6edebd6a5e8440a9ba33149e08",
+      "prev_hash": "13e19090cbf70391cf3aa961aa9f682b67fe5d4c41ea1b461d11a6d9189f2a54",
+      "seq": 66,
+      "ts": "2025-01-06T12:27:00+00:00"
+    }
+  ],
+  "content": {
+    "e5b1e48606bad560": {
+      "content": {
+        "applicant": "Mei (invented)",
+        "decision": "REJECTED",
+        "score": 0.4
+      },
+      "salt": "f80939b2d5041fe3624d2cda4f361fdd"
+    }
+  },
+  "content_status": {
+    "e5b1e48606bad560": "included"
+  },
+  "checkpoint": {
+    "system_id": "loan-screener-v1",
+    "seq": 66,
+    "head": "c170bcf66b5113f34727d2a8d75b805fe9734d6edebd6a5e8440a9ba33149e08",
+    "ts": "2025-01-06T12:30:00+00:00",
+    "sig": "8193414d2bb26544f79e673f0597f7a8d91930b5eb56558ab4a09aed1eea25e2b113168a69e67b7673f8a6b9b5157c746a959167f8af68de1fc439c36e796e0e"
+  }
+}

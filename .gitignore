@@ -1,2 +1,13 @@
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+node_modules/
+.lock
+# never commit private keys
+*.key
+*private*.pem
+.env
+.DS_Store

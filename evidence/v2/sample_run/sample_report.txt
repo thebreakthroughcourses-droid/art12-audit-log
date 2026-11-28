@@ -1,0 +1,28 @@
+EVIDENCE REPORT: CHECKS PASSED
+Decision reference: D0012
+AI system: loan-screener-v1
+
+What happened (times as logged):
+
+  2025-01-06T09:39:00+00:00: The AI system made a decision
+    Model used: credit-1.4
+    threshold: 0.7
+    Information recorded:
+      applicant: Mei (invented)
+      decision: REJECTED
+      score: 0.4
+
+  2025-01-06T09:42:00+00:00: A person reviewed the decision
+    outcome: rejection upheld
+    reviewer_role: credit officer
+
+What the checks show:
+  - The entries and information shown match their fingerprints in the log.
+  - The record ends at a signed checkpoint that the outside witness also holds.
+  - It agrees with every earlier outside checkpoint that was supplied.
+
+What the checks do NOT show:
+  - That the information was true or the decision was fair or lawful.
+  - That every related event was logged in the first place.
+  - That no related entry is among those hidden in this extract.
+  - That nothing was changed before the log's first outside checkpoint covering it.

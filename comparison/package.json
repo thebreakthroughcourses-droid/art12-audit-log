@@ -1,0 +1,6 @@
+{
+  "name": "art12-comparison",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@systima/aiact-audit-log": "0.2.0" }
+}

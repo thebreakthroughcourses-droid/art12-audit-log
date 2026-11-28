@@ -1,0 +1,41 @@
+# python3 demo.py evidence/v2/sample_run
+# Python 3.13.18, Fri Nov 27 14:42:49 UTC 2026
+logged 61 events
+verify: {'ok': True, 'entries': 61, 'anchors': 3, 'anchored_through': 61, 'unanchored_entries': 0, 'erased_refs': 0, 'errors': []}
+coverage: {'expected': 61, 'logged': 60, 'missing': ['D9999']}
+affected person: content ['included'] | offline verify ok=True
+deployer: content ['withheld_by_policy'] | offline verify ok=True
+regulator: content ['included'] | offline verify ok=True
+affected person asking about someone else: not your decision
+
+EVIDENCE REPORT: CHECKS PASSED
+Decision reference: D0012
+AI system: loan-screener-v1
+
+What happened (times as logged):
+
+  2025-01-06T09:39:00+00:00: The AI system made a decision
+    Model used: credit-1.4
+    threshold: 0.7
+    Information recorded:
+      applicant: Mei (invented)
+      decision: REJECTED
+      score: 0.4
+
+  2025-01-06T09:42:00+00:00: A person reviewed the decision
+    outcome: rejection upheld
+    reviewer_role: credit officer
+
+What the checks show:
+  - The entries and information shown match their fingerprints in the log.
+  - The record ends at a signed checkpoint that the outside witness also holds.
+  - It agrees with every earlier outside checkpoint that was supplied.
+
+What the checks do NOT show:
+  - That the information was true or the decision was fair or lawful.
+  - That every related event was logged in the first place.
+  - That no related entry is among those hidden in this extract.
+  - That nothing was changed before the log's first outside checkpoint covering it.
+
+after erasure verify ok: True
+content status after erasure: ['erased']
