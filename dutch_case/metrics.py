@@ -30,14 +30,14 @@ def group_rates(families, scorer):
     return rows, cut, len(at_cut), sum(at_cut)
 
 
-def multi_seed_ratios(make_scorer, seeds=range(200)):
+def multi_seed_ratios(make_scorer, seeds=range(200), scenario=None):
     """Mean and standard deviation of each group's flag-rate ratio vs Dutch.
 
     Each seed draws new families and a new tie-break order: make_scorer(seed) must return a
     scorer that uses that seed for its tie-break."""
     ratios = {g: [] for g in GROUPS}
     for s in seeds:
-        rows, *_ = group_rates(generate_families(seed=s), make_scorer(s))
+        rows, *_ = group_rates(generate_families(seed=s, scenario=scenario), make_scorer(s))
         for r in rows:
             ratios[r["group"]].append(r["ratio"])
     return {g: (statistics.mean(v), statistics.stdev(v)) for g, v in ratios.items()}

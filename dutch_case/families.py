@@ -23,6 +23,16 @@ PAPERWORK_ERROR_RATE = 0.12
 # proxy that carries bias in even when NATIONALITY_WEIGHT is 0.
 BLACKLIST_RATE = {"Dutch": 0.03, "dual": 0.03, "non-Dutch": 0.03}
 
+BLACKLIST_ASSUMPTION = ("Skewed blacklist rates are an assumption. "
+                        "I found no public source giving blacklist rates by group.")
+# "equal": the rate above for every group. "skewed": dual 2x, non-Dutch 4x, Dutch unchanged.
+BLACKLIST_SCENARIO = "equal"
+# Skewed blacklist rates are an assumption. I found no public source giving blacklist rates by group.
+SKEWED_BLACKLIST_RATE = {"Dutch": BLACKLIST_RATE["Dutch"],
+                         "dual": 2 * BLACKLIST_RATE["dual"],
+                         "non-Dutch": 4 * BLACKLIST_RATE["non-Dutch"]}
+SCENARIOS = {"equal": BLACKLIST_RATE, "skewed": SKEWED_BLACKLIST_RATE}
+
 
 def _exact_counts(n, shares):
     """Split n into integer counts matching shares; leftovers go to the largest remainders."""
@@ -40,9 +50,12 @@ def _exact_flags(n, rate, rng):
     return flags
 
 
-def generate_families(n=N_FAMILIES, seed=SEED, blacklist_rate=None):
+def generate_families(n=N_FAMILIES, seed=SEED, blacklist_rate=None, scenario=None):
     rng = random.Random(seed)
-    blacklist_rate = blacklist_rate or BLACKLIST_RATE
+    scenario = scenario or BLACKLIST_SCENARIO
+    if scenario not in SCENARIOS:
+        raise ValueError(f"BLACKLIST_SCENARIO must be one of {sorted(SCENARIOS)}, got {scenario!r}")
+    blacklist_rate = blacklist_rate or SCENARIOS[scenario]
     families = []
     for group, size in _exact_counts(n, GROUPS).items():
         bands = [b for b, c in _exact_counts(size, INCOME_BANDS).items() for _ in range(c)]
