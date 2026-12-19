@@ -1,11 +1,15 @@
-"""Write one simulation run into an AuditLog, in one of two modes.
+"""Write one simulation run into an AuditLog, in one of three tiers (see tiers.py).
 
-legacy     scorer entry: hashed case id, model_id, decision.
-           reviewer entry: hashed case id, shown_to_reviewer ["score"], score, decision.
-article12  scorer entry: hashed case id, model_id, model version hash, score, threshold,
-           decision, tie_break_key and capacity in params; every input feature and the per-feature contributions in the
-           erasable content layer. reviewer entry: shown_to_reviewer ["score",
-           "top_contributions"], the top three contributions, decision.
+legacy       scorer entry: hashed case id, model_id, decision.
+             reviewer entry: hashed case id, shown_to_reviewer ["score"], score, decision.
+minimal      scorer entry: hashed case id, model_id, model version hash, score, threshold,
+             decision, tie_break_key, capacity (all chained params, no content).
+             reviewer entry: decision and contests_received only.
+full-record  scorer entry: as minimal plus tied_at_threshold, tie_break, rule; every input
+             feature and the per-feature contributions in the erasable content layer.
+             reviewer entry: shown_to_reviewer ["score", "top_contributions"], the score,
+             the top three contributions, decision, contests_received.
+             ("article12" is accepted as an old name for full-record.)
 
 Raw family ids and the run salt never enter the log."""
 import time
@@ -15,10 +19,10 @@ from art12log.core import canon, sha
 
 from . import scorer as scorer_mod
 from .auditor import replay_flag_decisions  # noqa: F401  (auditor-side; re-exported here)
+from .tiers import ALIASES, CONTESTS_RECEIVED, REVIEWER_DECISION, TIERS, reviewer_screen
 
-MODES = ("legacy", "article12")
+MODES = TIERS
 FEATURES = ("nationality_group", "income_band", "paperwork_error", "on_blacklist")
-REVIEWER_DECISION = "upheld"  # every flag is upheld; reviewer behaviour is not modelled
 TIE_BREAK = "seeded shuffle of tied scores"
 # The rule a replay applies to the logged fields. Everything it needs is in the chained
 # params of each scorer entry (score, tie_break_key, capacity), not the erasable content.
@@ -50,6 +54,7 @@ def top_contributions(contributions, k=3):
 def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=True):
     """Log every family's scorer decision, then a reviewer entry per flagged family.
     Returns the log, the verify() result and the seconds spent writing."""
+    mode = ALIASES.get(mode, mode)
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     log = AuditLog(root, f"dutch_case-{mode}", key, FileWitness(witness_path), fsync=fsync)
@@ -65,6 +70,11 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         decision = "flagged" if flagged else "not_flagged"
         if mode == "legacy":
             log.record(cid, "inference", model_id=scorer.version, params={"decision": decision})
+        elif mode == "minimal":
+            log.record(cid, "inference", model_id=scorer.version, params={
+                "model_version_hash": vhash, "score": score, "threshold": threshold,
+                "tie_break_key": keys[f["family_id"]], "capacity": capacity,
+                "decision": decision})
         else:
             log.record(cid, "inference", model_id=scorer.version, content={
                 "features": {k: f[k] for k in FEATURES},
@@ -78,13 +88,14 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         if not flagged:
             continue
         cid = hash_case_id(run_salt, f["family_id"])
-        if mode == "legacy":
-            params = {"shown_to_reviewer": ["score"], "score": score,
-                      "reviewer_decision": REVIEWER_DECISION}
+        if mode == "minimal":
+            params = {"reviewer_decision": REVIEWER_DECISION,
+                      "contests_received": CONTESTS_RECEIVED}
         else:
-            params = {"shown_to_reviewer": ["score", "top_contributions"], "score": score,
-                      "top_contributions": top_contributions(scorer.contributions(f)),
+            params = {**reviewer_screen(mode, score, top_contributions(scorer.contributions(f))),
                       "reviewer_decision": REVIEWER_DECISION}
+            if mode == "full-record":
+                params["contests_received"] = CONTESTS_RECEIVED
         log.record(cid, "human_review", model_id=None, params=params)
     log.checkpoint()  # entries after the last checkpoint are not protected
     seconds = time.perf_counter() - t0

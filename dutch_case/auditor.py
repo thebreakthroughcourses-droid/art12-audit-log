@@ -87,6 +87,21 @@ def tie_summary(log):
     return flagged, not_flagged
 
 
+def replayed_flag_set(log):
+    """The set of case ids a replay flags, from chained fields only, or NOT_RECOVERABLE if
+    the log lacks the fields or they are inconsistent. Same rule as replay_flag_decisions."""
+    recs = _chain_records(log)
+    need = ("score", "tie_break_key", "capacity")
+    if not recs or any(k not in p for _, p, _r in recs for k in need):
+        return NOT_RECOVERABLE
+    caps = {p["capacity"] for _, p, _r in recs}
+    keys = [p["tie_break_key"] for _, p, _r in recs]
+    if len(caps) != 1 or len(set(keys)) != len(keys):
+        return NOT_RECOVERABLE
+    ranked = sorted(recs, key=lambda r: (-r[1]["score"], r[1]["tie_break_key"]))
+    return {cid for cid, _p, _r in ranked[:caps.pop()]}
+
+
 def replay_flag_decisions(log):
     """Recompute every flag decision from chained fields only (score, tie_break_key,
     capacity) and compare with the decision that was logged.

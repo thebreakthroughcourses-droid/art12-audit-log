@@ -1,6 +1,6 @@
 """python -m dutch_case.run_replay [--out DIR]
 
-Logs the same run in legacy and Article 12 mode for both blacklist scenarios, verifies
+Logs the same run in legacy and full-record mode for both blacklist scenarios, verifies
 each chain, and prints what an auditor can recover from each log."""
 import argparse
 import secrets
@@ -12,7 +12,7 @@ from art12log import generate_key
 from . import auditor
 from .families import generate_families, BLACKLIST_ASSUMPTION, BLACKLIST_SCENARIO, SCENARIOS
 from .metrics import multi_seed_ratios
-from .replay import MODES, write_run
+from .replay import write_run
 from .scorer import RiskScorer, WEIGHTS
 
 SEEDS = range(200)
@@ -42,7 +42,7 @@ def main():
         print(f"{'':<11}{'chain ok':>9}{'entries':>9}{'write s':>9}{'why_flagged ok':>16}"
               f"{'group rates':>13}{'nat. effect':>13}")
         detail = {}
-        for mode in MODES:
+        for mode in ("legacy", "full-record"):
             root = out / scenario / mode
             log, v, secs = write_run(families, scorer, mode, root / "log",
                                      root / "witness" / "anchors.jsonl", key, salt)
@@ -54,12 +54,12 @@ def main():
                   f"{('no' if effect == auditor.NOT_RECOVERABLE else 'yes'):>13}")
             if not v["ok"]:
                 print("  verify errors:", v["errors"][:3])
-        _, rates, effect = detail["article12"]
-        print("article12 flag rates from the log:",
+        _, rates, effect = detail["full-record"]
+        print("full-record flag rates from the log:",
               {g: f"{r:.1%}" for g, r in rates.items()})
-        print("article12 mean nationality contribution, flagged families:",
+        print("full-record mean nationality contribution, flagged families:",
               {g: round(c, 3) for g, c in effect.items()})
-        tf, tn = auditor.tie_summary(detail["article12"][0])
+        tf, tn = auditor.tie_summary(detail["full-record"][0])
         print(f"families scoring exactly the threshold: {tf} flagged, {tn} not flagged "
               f"(score >= threshold does not decide these)")
 
