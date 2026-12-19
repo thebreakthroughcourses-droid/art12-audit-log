@@ -1,10 +1,12 @@
-"""Write one simulation run into an AuditLog, in one of three tiers (see tiers.py).
+"""Write one simulation run into an AuditLog, in one of four tiers (see tiers.py).
 
 legacy       scorer entry: hashed case id, model_id, decision.
              reviewer entry: hashed case id, shown_to_reviewer ["score"], score, decision.
 minimal      scorer entry: hashed case id, model_id, model version hash, score, threshold,
              decision, tie_break_key, capacity (all chained params, no content).
              reviewer entry: decision and contests_received only.
+minimal+group  exactly minimal, plus a content object {"features": {"nationality_group"}}
+             on each scorer entry (the erasable layer). Nothing else added.
 full-record  scorer entry: as minimal plus tied_at_threshold, tie_break, rule; every input
              feature and the per-feature contributions in the erasable content layer.
              reviewer entry: shown_to_reviewer ["score", "top_contributions"], the score,
@@ -70,11 +72,13 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         decision = "flagged" if flagged else "not_flagged"
         if mode == "legacy":
             log.record(cid, "inference", model_id=scorer.version, params={"decision": decision})
-        elif mode == "minimal":
+        elif mode in ("minimal", "minimal+group"):
             log.record(cid, "inference", model_id=scorer.version, params={
                 "model_version_hash": vhash, "score": score, "threshold": threshold,
                 "tie_break_key": keys[f["family_id"]], "capacity": capacity,
-                "decision": decision})
+                "decision": decision},
+                content={"features": {"nationality_group": f["nationality_group"]}}
+                if mode == "minimal+group" else None)
         else:
             log.record(cid, "inference", model_id=scorer.version, content={
                 "features": {k: f[k] for k in FEATURES},
@@ -88,7 +92,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         if not flagged:
             continue
         cid = hash_case_id(run_salt, f["family_id"])
-        if mode == "minimal":
+        if mode in ("minimal", "minimal+group"):
             params = {"reviewer_decision": REVIEWER_DECISION,
                       "contests_received": CONTESTS_RECEIVED}
         else:

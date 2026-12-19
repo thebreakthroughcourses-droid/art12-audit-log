@@ -1,23 +1,26 @@
-"""The three logging tiers and what the simulated reviewer is shown.
+"""The four logging tiers and what the simulated reviewer is shown.
 
 legacy       the old system: the reviewer is shown the score only, and the log records only
              the decision (scorer entry) and the score and decision (reviewer entry).
 minimal      chained fields only: decision, score, threshold, model_version_hash,
              tie_break_key, capacity, reviewer action, contests received. No features,
              contributions, blacklist field or reviewer-view content.
+minimal+group  minimal, plus nationality_group in the erasable content layer (written the
+             way full-record writes it). A control tier: nothing else is added.
 full-record  everything minimal has, plus every input feature and the per-feature
              contributions (erasable content layer) and the reviewer's view.
 
-minimal and full-record log the SAME simulated system (the reviewer sees the score and the
-top three contributions); they differ only in what is recorded. legacy is a different
-system (score only), so Q2 compares what each log says about its own system."""
+minimal, minimal+group and full-record log the SAME simulated system (the reviewer sees the
+score and the top three contributions); they differ only in what is recorded. legacy is a
+different system (score only), so Q2 compares what each log says about its own system."""
 
-TIERS = ("legacy", "minimal", "full-record")
+TIERS = ("legacy", "minimal", "minimal+group", "full-record")
 ALIASES = {"article12": "full-record"}  # the old mode name, kept so existing callers work
 
 # What the reviewer is shown, per tier's simulated system.
 SCREEN = {"legacy": ("score",),
           "minimal": ("score", "top_contributions"),
+          "minimal+group": ("score", "top_contributions"),
           "full-record": ("score", "top_contributions")}
 
 REVIEWER_DECISION = "upheld"  # every flag is upheld; reviewer behaviour is not modelled
