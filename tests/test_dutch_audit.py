@@ -7,9 +7,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from art12log import generate_key, verify
+from art12log.core import canon
 from dutch_case import generate_families, RiskScorer
 from dutch_case import auditor
-from dutch_case.replay import write_run
+from dutch_case.replay import write_run, replay_flag_decisions
 
 
 def _fresh_article12_log(tmp, n=1000):
@@ -56,6 +57,82 @@ class AuditorCache(unittest.TestCase):
                                                      '"income_band":"mid"'))
             self.assertEqual(auditor.why_flagged(log, low)["features"]["income_band"], "mid")
             self.assertFalse(verify(log.root, log.public_key, log.witness.anchors())["ok"])
+
+
+class ReplayFlagDecisions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        cls.salt, cls.key = secrets.token_hex(16), generate_key()
+        cls.log, cls.v, _ = write_run(generate_families(), RiskScorer(), "article12",
+                                      root / "log", root / "w" / "a.jsonl", cls.key, cls.salt)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_reproduces_all_5000_decisions_including_the_tied_cases(self):
+        r = replay_flag_decisions(self.log)
+        print("\nreplay:", {k: v for k, v in r.items() if k != "mismatched_ids"})
+        self.assertEqual(r["decisions"], 5000)
+        self.assertEqual(r["mismatches"], 0)
+        self.assertEqual(r["tied_at_threshold"], 201)
+        self.assertEqual(r["tied_flagged"], 39)
+        self.assertEqual(r["tied_mismatches"], 0)
+        self.assertEqual(r["replayed_flagged"], r["logged_flagged"])
+        self.assertTrue(r["cut_score_matches_threshold"])
+
+    def test_rule_fields_are_in_the_chain_not_the_erasable_content(self):
+        for cid, params, content in auditor._scorer_records(self.log)[:50]:
+            for k in ("score", "threshold", "tie_break_key", "capacity"):
+                self.assertIn(k, params)
+                self.assertNotIn(k, content)
+                self.assertNotIn(k, content["features"])
+
+    def test_legacy_log_cannot_be_replayed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log, _, _ = write_run(generate_families(n=500), RiskScorer(), "legacy", root / "l",
+                                  root / "w" / "a.jsonl", self.key, self.salt)
+            self.assertEqual(replay_flag_decisions(log), auditor.NOT_RECOVERABLE)
+
+    def _edited_copy(self, tmp, edit):
+        """Fresh 1,000-family log with edit(entry) applied to the first tied flagged entry."""
+        root = Path(tmp)
+        log, v, _ = write_run(generate_families(n=1000), RiskScorer(), "article12", root / "l",
+                              root / "w" / "a.jsonl", self.key, self.salt)
+        self.assertTrue(v["ok"])
+        lines = log.chain_path.read_text().splitlines()
+        for i, line in enumerate(lines):
+            e = json.loads(line)
+            p = e["body"]["params"]
+            if e["body"]["event_type"] == "inference" and p["tied_at_threshold"] \
+                    and p["decision"] == "flagged":
+                edit(e)
+                lines[i] = canon(e)
+                break
+        else:
+            self.fail("no tied flagged entry in the 1,000-family log")
+        log.chain_path.write_text("\n".join(lines) + "\n")
+        return log
+
+    def test_altering_one_tie_break_key_fails_verify(self):
+        def edit(e):
+            e["body"]["params"]["tie_break_key"] += 1
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self._edited_copy(tmp, edit)
+            after = verify(log.root, log.public_key, log.witness.anchors())
+            self.assertFalse(after["ok"])
+            self.assertTrue(any("hash mismatch" in e for e in after["errors"]), after["errors"])
+
+    def test_replay_detects_a_key_that_contradicts_the_logged_decision(self):
+        # Not vacuous: a key pushed to the back makes a flagged tied case lose its place.
+        def edit(e):
+            e["body"]["params"]["tie_break_key"] = 10 ** 6
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self._edited_copy(tmp, edit)
+            self.assertGreater(replay_flag_decisions(log)["mismatches"], 0)
 
 
 if __name__ == "__main__":

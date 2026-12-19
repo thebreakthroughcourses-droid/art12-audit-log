@@ -3,7 +3,7 @@
 legacy     scorer entry: hashed case id, model_id, decision.
            reviewer entry: hashed case id, shown_to_reviewer ["score"], score, decision.
 article12  scorer entry: hashed case id, model_id, model version hash, score, threshold,
-           decision in params; every input feature and the per-feature contributions in the
+           decision, tie_break_key and capacity in params; every input feature and the per-feature contributions in the
            erasable content layer. reviewer entry: shown_to_reviewer ["score",
            "top_contributions"], the top three contributions, decision.
 
@@ -14,11 +14,15 @@ from art12log import AuditLog, FileWitness, verify
 from art12log.core import canon, sha
 
 from . import scorer as scorer_mod
+from .auditor import replay_flag_decisions  # noqa: F401  (auditor-side; re-exported here)
 
 MODES = ("legacy", "article12")
 FEATURES = ("nationality_group", "income_band", "paperwork_error", "on_blacklist")
 REVIEWER_DECISION = "upheld"  # every flag is upheld; reviewer behaviour is not modelled
 TIE_BREAK = "seeded shuffle of tied scores"
+# The rule a replay applies to the logged fields. Everything it needs is in the chained
+# params of each scorer entry (score, tie_break_key, capacity), not the erasable content.
+RULE = "rank by score desc, then tie_break_key asc; flag the first `capacity`"
 
 
 def hash_case_id(run_salt: str, family_id: str) -> str:
@@ -52,6 +56,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
     results = scorer.flag(families)
     threshold = min(s for s, flagged in results.values() if flagged)
     vhash = model_version_hash(scorer)
+    keys, capacity = scorer.tie_break_keys(families), scorer.capacity(len(families))
 
     t0 = time.perf_counter()
     for f in families:
@@ -66,7 +71,8 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
                 "contributions": scorer.contributions(f)},
                 params={"model_version_hash": vhash, "score": score, "threshold": threshold,
                         "tied_at_threshold": abs(score - threshold) < 1e-12,
-                        "tie_break": TIE_BREAK, "decision": decision})
+                        "tie_break": TIE_BREAK, "tie_break_key": keys[f["family_id"]],
+                        "capacity": capacity, "rule": RULE, "decision": decision})
     for f in families:
         score, flagged = results[f["family_id"]]
         if not flagged:

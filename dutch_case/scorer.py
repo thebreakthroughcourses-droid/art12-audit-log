@@ -49,15 +49,27 @@ class RiskScorer:
     def score(self, f) -> float:
         return 1 / (1 + math.exp(-sum(self.contributions(f).values())))
 
-    def flag(self, families):
-        """Return {family_id: (score, flagged)}. Exactly round(flag_share * n) are flagged.
+    def capacity(self, n):
+        """How many of n families get flagged."""
+        return round(self.flag_share * n)
 
-        The features are discrete, so thousands of families share a handful of scores and
-        the 5% cut falls inside a tie. Breaking that tie by family_id or input order would
-        decide who is flagged arbitrarily, so ties are broken by a seeded shuffle."""
-        k = round(self.flag_share * len(families))
+    def tie_break_keys(self, families):
+        """{family_id: position in a seeded shuffle of the input list}. Among families with
+        equal scores the lower key is flagged first. The shuffle depends on the order of the
+        input list, so a key cannot be re-derived from the seed and a case id alone: it has
+        to be logged per case."""
         order = list(families)
         random.Random(self.tie_seed).shuffle(order)
-        order.sort(key=self.score, reverse=True)  # stable: shuffle order breaks ties
-        flagged = {f["family_id"] for f in order[:k]}
+        return {f["family_id"]: i for i, f in enumerate(order)}
+
+    def flag(self, families):
+        """Return {family_id: (score, flagged)}. Exactly capacity(n) are flagged: rank by
+        score, highest first, then by tie_break_keys, and take the first capacity(n).
+
+        The features are discrete, so thousands of families share a handful of scores and
+        the cut falls inside a tie. Breaking that tie by family_id or input order would
+        decide who is flagged arbitrarily, so ties are broken by a seeded shuffle."""
+        keys = self.tie_break_keys(families)
+        ranked = sorted(families, key=lambda f: (-self.score(f), keys[f["family_id"]]))
+        flagged = {f["family_id"] for f in ranked[:self.capacity(len(families))]}
         return {f["family_id"]: (self.score(f), f["family_id"] in flagged) for f in families}

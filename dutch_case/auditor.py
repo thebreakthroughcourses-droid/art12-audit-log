@@ -87,6 +87,38 @@ def tie_summary(log):
     return flagged, not_flagged
 
 
+def replay_flag_decisions(log):
+    """Recompute every flag decision from chained fields only (score, tie_break_key,
+    capacity) and compare with the decision that was logged.
+
+    Rule: rank by score descending, then tie_break_key ascending, flag the first `capacity`.
+    This shows the logged decisions are consistent with the logged keys. It does not show the
+    keys were honest: whoever writes the log also writes the keys."""
+    recs = _chain_records(log)
+    need = ("score", "tie_break_key", "capacity", "threshold")
+    if not recs or any(k not in p for _, p, _r in recs for k in need):
+        return NOT_RECOVERABLE
+    caps = {p["capacity"] for _, p, _r in recs}
+    thresholds = {p["threshold"] for _, p, _r in recs}
+    keys = [p["tie_break_key"] for _, p, _r in recs]
+    if len(caps) != 1 or len(thresholds) != 1 or len(set(keys)) != len(keys):
+        return {"consistent_rule_fields": False}
+    (cap,), (threshold,) = caps, thresholds
+    ranked = sorted(recs, key=lambda r: (-r[1]["score"], r[1]["tie_break_key"]))
+    replayed = {cid for cid, _p, _r in ranked[:cap]}
+    mismatches = [cid for cid, p, _r in recs if (cid in replayed) != (p["decision"] == "flagged")]
+    tied = [(cid, p) for cid, p, _r in recs if p["score"] == threshold]
+    tied_mismatches = [cid for cid, p in tied if (cid in replayed) != (p["decision"] == "flagged")]
+    return {"consistent_rule_fields": True, "decisions": len(recs), "capacity": cap,
+            "replayed_flagged": len(replayed),
+            "logged_flagged": sum(p["decision"] == "flagged" for _, p, _r in recs),
+            "mismatches": len(mismatches), "mismatched_ids": mismatches,
+            "tied_at_threshold": len(tied),
+            "tied_flagged": sum(p["decision"] == "flagged" for _, p in tied),
+            "tied_mismatches": len(tied_mismatches),
+            "cut_score_matches_threshold": min(r[1]["score"] for r in ranked[:cap]) == threshold}
+
+
 def nationality_effect(log):
     """{group: mean nationality contribution to the score among flagged families}."""
     total, n = {}, {}
