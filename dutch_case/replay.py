@@ -53,13 +53,24 @@ def top_contributions(contributions, k=3):
     return [{"feature": n, "contribution": v} for n, v in feats[:k]]
 
 
-def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=True):
+def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=True,
+              clock=None, aggregate_every=None, aggregate_k=10):
     """Log every family's scorer decision, then a reviewer entry per flagged family.
+    aggregate_every=N (full-record only, default off) also writes a signed aggregate entry
+    per N scorer entries; see aggregate.py.
     Returns the log, the verify() result and the seconds spent writing."""
     mode = ALIASES.get(mode, mode)
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
-    log = AuditLog(root, f"dutch_case-{mode}", key, FileWitness(witness_path), fsync=fsync)
+    if aggregate_every and mode != "full-record":
+        raise ValueError("aggregate records are written by the full-record tier only")
+    agg = None
+    if aggregate_every:
+        from .aggregate import AggregateWriter
+        agg = AggregateWriter(aggregate_every, aggregate_k, key)
+    extra = {"clock": clock} if clock else {}  # injectable clock, for retention tests
+    log = AuditLog(root, f"dutch_case-{mode}", key, FileWitness(witness_path), fsync=fsync,
+                   **extra)
     results = scorer.flag(families)
     threshold = min(s for s, flagged in results.values() if flagged)
     vhash = model_version_hash(scorer)
@@ -87,6 +98,10 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
                         "tied_at_threshold": abs(score - threshold) < 1e-12,
                         "tie_break": TIE_BREAK, "tie_break_key": keys[f["family_id"]],
                         "capacity": capacity, "rule": RULE, "decision": decision})
+            if agg:
+                agg.add(log, f["nationality_group"], flagged, scorer.contributions(f))
+    if agg:
+        agg.flush(log)  # a final partial window
     for f in families:
         score, flagged = results[f["family_id"]]
         if not flagged:
