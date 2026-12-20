@@ -149,10 +149,10 @@ def checkpoint_message(cp) -> bytes:
     return CHECKPOINT_DOMAIN + canon(_cp_fields(cp)).encode("utf-8")
 
 
-def make_checkpoint(log, size=None):
+def make_checkpoint(log, size=None, entries=None):
     """Sign a tree checkpoint over the first `size` chain entries (default: all).
     Returns (checkpoint, levels). The tree is built from chain.jsonl's entry hashes."""
-    entries = log.entries()
+    entries = log.entries() if entries is None else entries
     size = len(entries) if size is None else size
     if not 1 <= size <= len(entries):
         raise ValueError(f"tree size {size} outside the log ({len(entries)} entries)")
