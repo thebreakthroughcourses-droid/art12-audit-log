@@ -123,11 +123,12 @@ def battery_before_after(families, scorer, salt, key, root, witness_path, **opts
     before = run_battery(log, truth)
     clock.jump(FLOOR_DAYS - 1)
     handle = reopen(log, clock)
+    refusal = None
     try:
         handle.erase_content(content_decisions(handle)[0], "too early")
         refused = False
-    except PermissionError:
-        refused = True
+    except PermissionError as exc:
+        refused, refusal = True, str(exc)
     clock.jump(1)
     erased, seconds = erase_all(handle)
     verified = verify_log(handle)
@@ -138,7 +139,7 @@ def battery_before_after(families, scorer, salt, key, root, witness_path, **opts
         extra = {"after_agg": aggregate.run_battery_with_aggregates(handle, truth),
                  "aggregates_ok": aggregate.verify_aggregates(handle)["ok"]}
     return {**extra, "log": handle, "truth": truth, "before": before, "after": after,
-            "written_ok": written["ok"], "refused_early": refused, "erased": erased,
+            "written_ok": written["ok"], "refused_early": refused, "refusal_message": refusal, "erased": erased,
             "erase_seconds": seconds, "verified_after": verified}
 
 
