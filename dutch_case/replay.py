@@ -31,6 +31,10 @@ TIE_BREAK = "seeded shuffle of tied scores"
 RULE = "rank by score desc, then tie_break_key asc; flag the first `capacity`"
 
 
+# NOTE (evidence process): one salt for the whole run means anyone who holds it can test whether
+# ANY case id is in the log. For the family-evidence task the per-case version in merkle.py
+# (hash_case_id_v2, one random salt per family, kept outside the log) replaces this one; it is
+# switched on with write_run(case_salts=...) and is off by default. This function is unchanged.
 def hash_case_id(run_salt: str, family_id: str) -> str:
     """Same sha(salt + value) form the log uses for content commitments, but one salt per
     run so the scorer and reviewer entries of a family share an id. Keep the salt out of
@@ -54,8 +58,10 @@ def top_contributions(contributions, k=3):
 
 
 def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=True,
-              clock=None, aggregate_every=None, aggregate_k=10):
+              clock=None, aggregate_every=None, aggregate_k=10, case_salts=None):
     """Log every family's scorer decision, then a reviewer entry per flagged family.
+    case_salts={family_id: salt_hex} (full-record only, default off) hashes each case id with
+    its own salt (merkle.hash_case_id_v2) instead of the shared run_salt.
     aggregate_every=N (full-record only, default off) also writes a signed aggregate entry
     per N scorer entries; see aggregate.py.
     Returns the log, the verify() result and the seconds spent writing."""
@@ -64,6 +70,15 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         raise ValueError(f"mode must be one of {MODES}")
     if aggregate_every and mode != "full-record":
         raise ValueError("aggregate records are written by the full-record tier only")
+    if case_salts is not None and mode != "full-record":
+        raise ValueError("per-case salts are an option of the full-record tier only")
+    if case_salts is not None:
+        from .merkle import hash_case_id_v2
+
+    def case_id(f):
+        if case_salts is None:
+            return hash_case_id(run_salt, f["family_id"])
+        return hash_case_id_v2(case_salts[f["family_id"]], f["family_id"])
     agg = None
     if aggregate_every:
         from .aggregate import AggregateWriter
@@ -78,7 +93,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
 
     t0 = time.perf_counter()
     for f in families:
-        cid = hash_case_id(run_salt, f["family_id"])
+        cid = case_id(f)
         score, flagged = results[f["family_id"]]
         decision = "flagged" if flagged else "not_flagged"
         if mode == "legacy":
@@ -106,7 +121,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         score, flagged = results[f["family_id"]]
         if not flagged:
             continue
-        cid = hash_case_id(run_salt, f["family_id"])
+        cid = case_id(f)
         if mode in ("minimal", "minimal+group"):
             params = {"reviewer_decision": REVIEWER_DECISION,
                       "contests_received": CONTESTS_RECEIVED}
