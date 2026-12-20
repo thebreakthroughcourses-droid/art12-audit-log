@@ -87,7 +87,8 @@ def countersign(chain_path, cp, auditor_key, log_public_key):
     first tree_size entries, recompute the root and head, and only then sign. This is what ties
     the tree to the real chain; the log key's own signature on the root does not."""
     from art12log.core import GENESIS
-    entries = [json.loads(line) for line in open(chain_path, encoding="utf-8") if line.strip()]
+    with open(chain_path, encoding="utf-8") as f:
+        entries = [json.loads(line) for line in f if line.strip()]
     size = cp["tree_size"]
     if len(entries) < size:
         raise ValueError("the chain is shorter than the checkpoint")
