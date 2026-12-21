@@ -2,6 +2,7 @@
 """Independent verifier for an art12 evidence bundle.  Standard library only.
 
     python -I verify_bundle.py bundle.json [--pubkey HEX] [--auditor-pubkey HEX]
+                                           [--require-complete]
 
 It imports nothing from dutch_case or art12log. The Ed25519 check is a pure-Python RFC 8032
 verifier (the standard library has none); it only verifies public data, so there are no
@@ -11,9 +12,20 @@ WHAT "OK" MEANS. For this case id and salt: every entry shown is about this case
 is bit-for-bit what the entry hash commits to, is included in the tree whose root is signed
 by the log key, and that root is tied to the log's own hash-chain checkpoint. Erased content
 is shown as erased with the signed erasure event.
+COMPLETENESS (format 2, checkpoint version 2). The checkpoint also signs a second root over one
+leaf per hashed id, sorted by id; the id's leaf commits how many entries it has and at which
+chain positions. The check prints "complete" only if the bundle shows exactly those entries,
+and a leaf path reaches the signed completeness root. A bundle for an id with no entries
+carries two adjacent leaves that bracket it. A format 1 bundle has no such section: it is
+reported as "completeness NOT checked", and --require-complete turns that into a failure (use
+it, or an old-format bundle is a way to skip the check).
 WHAT IT DOES NOT MEAN.
- * The bundle is complete: the agency can leave out entries of this case. Inclusion proofs
-   cannot show absence. (A tree sorted by hashed id would be needed for that.)
+ * Completeness is relative to what the chain contains: an entry never logged, or logged under
+   another id, cannot be detected. And the tree's sortedness is not visible in any proof: a
+   dishonest agency that re-signs a fresh checkpoint with a doctored tree passes this check
+   unless the roots are countersigned by an auditor (--auditor-pubkey) or held by a witness.
+ * For "no entries": the salt is the agency's to hand out, so a decoy salt gets a valid
+   proof of absence for the wrong hashed id.
  * The root matches the real chain, unless a witness holds it or an auditor who recomputed
    it from the full chain countersigned it (--auditor-pubkey). The log key signs the root
    itself, so on its own that proves only what the agency said.
@@ -29,6 +41,11 @@ FORMAT = 2  # the log's entry format version, part of the entry hash
 ID_DOMAIN = b"art12/case-id/v2\x00"
 CHECKPOINT_DOMAIN = b"art12/merkle-checkpoint/v1\n"
 COUNTERSIGN_DOMAIN = b"art12/merkle-countersign/v1\n"
+CHECKPOINT_DOMAIN_V2 = b"art12/merkle-checkpoint/v2\n"
+COUNTERSIGN_DOMAIN_V2 = b"art12/merkle-countersign/v2\n"
+COMPLETE_LEAF_DOMAIN = b"art12/complete-leaf/v1\x00"
+POSITIONS_DOMAIN = b"art12/positions/v1\x00"
+COMPLETE_EMPTY = hashlib.sha256(b"art12/complete-empty/v1").digest()
 
 
 def canon(obj):
@@ -125,9 +142,15 @@ def _node(left, right):
 
 
 def inclusion_ok(entry_hash_hex, index, tree_size, path, root_hex):
-    if not isinstance(index, int) or not 0 <= index < tree_size:
+    return path_ok(_leaf(entry_hash_hex), index, tree_size, path, root_hex)
+
+
+def path_ok(leaf, index, tree_size, path, root_hex):
+    """RFC 9162 2.1.3.2 for any leaf hash."""
+    if (not isinstance(index, int) or isinstance(index, bool) or not isinstance(tree_size, int)
+            or not 0 <= index < tree_size):
         return False
-    fn, sn, r = index, tree_size - 1, _leaf(entry_hash_hex)
+    fn, sn, r = index, tree_size - 1, leaf
     for p in path:
         if sn == 0:
             return False
@@ -151,29 +174,128 @@ def hashed_case_id(salt_hex, case_id):
                     hashlib.sha256).hexdigest()
 
 
+def _v2(cp):
+    return cp.get("version", 1) == 2
+
+
 def _cp_message(cp):
+    if _v2(cp):
+        return CHECKPOINT_DOMAIN_V2 + canon({k: cp[k] for k in (
+            "system_id", "tree_size", "root", "chain_head", "ts", "version",
+            "completeness_root", "completeness_size")}).encode("utf-8")
     return CHECKPOINT_DOMAIN + canon({k: cp[k] for k in (
         "system_id", "tree_size", "root", "chain_head", "ts")}).encode("utf-8")
 
 
 def _countersign_message(cp):
+    if _v2(cp):
+        return COUNTERSIGN_DOMAIN_V2 + canon({k: cp[k] for k in (
+            "system_id", "tree_size", "root", "chain_head", "version", "completeness_root",
+            "completeness_size")}).encode("utf-8")
     return COUNTERSIGN_DOMAIN + canon({k: cp[k] for k in (
         "system_id", "tree_size", "root", "chain_head")}).encode("utf-8")
 
 
-def verify(bundle, pubkey=None, auditor_pubkey=None):
+# ---- the completeness tree ------------------------------------------------------------------
+def _hex32(x):
+    return isinstance(x, str) and len(x) == 64 and all(c in "0123456789abcdef" for c in x)
+
+
+def positions_hash(seqs):
+    return hashlib.sha256(POSITIONS_DOMAIN + b"".join(q.to_bytes(8, "big") for q in seqs)).digest()
+
+
+def complete_leaf(id_hex, payload_hex):
+    return hashlib.sha256(b"\x00" + COMPLETE_LEAF_DOMAIN + bytes.fromhex(id_hex)
+                          + bytes.fromhex(payload_hex)).digest()
+
+
+def inclusion_complete_errors(hid, block, shown_seqs, tree_size, c_size, c_root):
+    """Errors (strings) for a completeness inclusion block against the entries the bundle
+    shows. The leaf is rebuilt from OUR hashed id, never from an id the bundle states."""
+    errs = []
+    pos, count = block.get("positions"), block.get("count")
+    if (not isinstance(pos, list) or not all(isinstance(q, int) and not isinstance(q, bool)
+                                             and q >= 1 for q in pos)
+            or any(b <= a for a, b in zip(pos, pos[1:])) or not isinstance(count, int)):
+        return ["completeness: count or positions are malformed"]
+    if count != len(pos):
+        errs.append(f"completeness: the claimed count {count} does not match its "
+                    f"{len(pos)} listed positions")
+    if pos and pos[-1] > tree_size:
+        errs.append("completeness: a committed position is beyond the tree size")
+    shown = sorted(shown_seqs)
+    if len(shown) != count:
+        errs.append(f"completeness: the bundle shows {len(shown)} entries but the log "
+                    f"committed {count} for this case ({count - len(shown)} missing)")
+    elif shown != pos:
+        errs.append("completeness: the positions of the entries shown differ from the "
+                    "committed positions")
+    payload = hashlib.sha256(count.to_bytes(8, "big") + positions_hash(pos)).hexdigest() \
+        if count >= 0 and all(q < 2 ** 63 for q in pos) else None
+    if payload is None or not path_ok(complete_leaf(hid, payload), block.get("index"), c_size,
+                                      block.get("audit_path", []), c_root):
+        errs.append("completeness: this case's leaf (count and positions) does not reach the "
+                    "signed completeness root")
+    return errs
+
+
+def non_inclusion_errors(hid, block, c_size, c_root):
+    """Errors for a proof that NO leaf has id `hid`: the two neighbours that bracket it, adjacent
+    in the sorted tree, each with its path to the signed root. Handles an empty tree, one
+    leaf, and an id below the first or above the last."""
+    left, right = block.get("left"), block.get("right")
+    if c_size == 0:
+        if left or right or c_root != COMPLETE_EMPTY.hex():
+            return ["completeness: the tree is empty, but the proof is not the empty tree"]
+        return []
+    errs = []
+    for name, nb in (("left", left), ("right", right)):
+        if nb is None:
+            continue
+        if not (isinstance(nb, dict) and _hex32(nb.get("id")) and _hex32(nb.get("payload"))):
+            return [f"completeness: the {name} neighbour is malformed"]
+        if not path_ok(complete_leaf(nb["id"], nb["payload"]), nb.get("index"), c_size,
+                       nb.get("audit_path", []), c_root):
+            errs.append(f"completeness: the {name} neighbour's leaf does not reach the signed "
+                        "completeness root")
+    if left is None and right is None:
+        return errs + ["completeness: no neighbour given for a non-empty tree"]
+    if errs:
+        return errs
+    if left is not None and not left["id"] < hid:
+        errs.append("completeness: the left neighbour does not sort below this id "
+                    "(the id may exist)")
+    if right is not None and not hid < right["id"]:
+        errs.append("completeness: the right neighbour does not sort above this id "
+                    "(the id may exist)")
+    if left is None and right["index"] != 0:
+        errs.append("completeness: an id below the first leaf must be bracketed by leaf 0")
+    elif right is None and left["index"] != c_size - 1:
+        errs.append("completeness: an id above the last leaf must be bracketed by the last leaf")
+    elif left is not None and right is not None and right["index"] != left["index"] + 1:
+        errs.append("completeness: the two neighbours are not adjacent in the sorted tree, so "
+                    "they do not show the id is absent")
+    return errs
+
+
+def verify(bundle, pubkey=None, auditor_pubkey=None, require_complete=False):
     """(errors, notes). errors empty means OK."""
     errors, notes = [], []
     try:
-        _verify(bundle, pubkey, auditor_pubkey, errors, notes)
+        _verify(bundle, pubkey, auditor_pubkey, errors, notes, require_complete)
     except (KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
         errors.append(f"bundle is malformed: {type(exc).__name__}: {exc}")
     return errors, notes
 
 
-def _verify(bundle, pubkey, auditor_pubkey, errors, notes):
-    if bundle.get("format") != "art12-evidence/1":
+def _verify(bundle, pubkey, auditor_pubkey, errors, notes, require_complete=False):
+    fmt = bundle.get("format")
+    if fmt not in ("art12-evidence/1", "art12-evidence/2"):
         errors.append("unknown bundle format")
+    kind = bundle.get("kind", "inclusion")
+    if kind not in ("inclusion", "non_inclusion"):
+        errors.append(f"unknown bundle kind {kind!r}")
     key = pubkey or bundle["public_key"]
     if not pubkey:
         notes.append("WARNING: the public key was taken from the bundle, not pinned (--pubkey)")
@@ -185,7 +307,10 @@ def _verify(bundle, pubkey, auditor_pubkey, errors, notes):
     if bundle.get("hashed_id") != hid:
         errors.append("salt and case id do not reproduce the hashed id in the bundle")
     items = bundle["entries"]
-    if not items:
+    if kind == "non_inclusion":
+        if items:
+            errors.append("a non-inclusion bundle must not carry entries")
+    elif not items:
         errors.append("no entries: this salt and case id match nothing in the log")
     erased_refs, seqs = set(), set()
     for it in items:
@@ -246,7 +371,9 @@ def _verify(bundle, pubkey, auditor_pubkey, errors, notes):
     for w in bundle.get("witness_anchors", []):
         wcp = w["checkpoint"]
         if wcp["tree_size"] == cp["tree_size"]:
-            if wcp["root"] != cp["root"] or not sig_ok(key, _cp_message(wcp), wcp["sig"]):
+            if (wcp["root"] != cp["root"] or not sig_ok(key, _cp_message(wcp), wcp["sig"])
+                    or wcp.get("completeness_root") != cp.get("completeness_root")
+                    or wcp.get("completeness_size") != cp.get("completeness_size")):
                 errors.append("a witness holds a different or unsigned root for this size")
             else:
                 agree += 1
@@ -263,9 +390,47 @@ def _verify(bundle, pubkey, auditor_pubkey, errors, notes):
     else:
         notes.append(f"countersignatures in the bundle: {len(counters)} (not checked: "
                      "no --auditor-pubkey)")
-    notes.append(f"entries shown: {len(items)}; tree size {cp['tree_size']}; content "
-                 f"included {content_report['included']}, erased {content_report['erased']}")
-    notes.append("NOT shown by this check: that no entry of this case was left out")
+    if kind == "inclusion":
+        notes.append(f"entries shown: {len(items)}; tree size {cp['tree_size']}; content "
+                     f"included {content_report['included']}, erased {content_report['erased']}")
+    _completeness(bundle, cp, hid, kind, items, auditor_pubkey, require_complete, errors, notes)
+
+
+def _completeness(bundle, cp, hid, kind, items, auditor_pubkey, require_complete, errors, notes):
+    block = bundle.get("completeness")
+    if not _v2(cp):
+        if require_complete:
+            errors.append("completeness required, but this bundle's checkpoint is version 1 "
+                          "(no completeness root)")
+        else:
+            notes.append("completeness NOT checked: old bundle format, nothing in it shows "
+                         "that no entry of this case was left out")
+        return
+    if not isinstance(block, dict):
+        errors.append("completeness: the checkpoint carries a completeness root but the bundle "
+                      "has no completeness section")
+        return
+    if block.get("kind") != kind:
+        errors.append(f"completeness: the section is a {block.get('kind')!r} proof but the "
+                      f"bundle is {kind!r}")
+        return
+    c_size, c_root = cp["completeness_size"], cp["completeness_root"]
+    if kind == "inclusion":
+        errs = inclusion_complete_errors(hid, block, [it["entry"]["seq"] for it in items],
+                                         cp["tree_size"], c_size, c_root)
+        what = (f"complete: exactly {block.get('count')} entries carry this case's hashed id "
+                f"up to tree size {cp['tree_size']}; the bundle shows all of them")
+    else:
+        errs = non_inclusion_errors(hid, block, c_size, c_root)
+        what = (f"complete: NO entry carries this hashed id up to tree size {cp['tree_size']} "
+                "(the salt is the agency's to hand out: this proves absence of that hashed id)")
+    errors.extend(errs)
+    if not errs:
+        notes.append(what)
+        notes.append("completeness root countersigned by the given auditor key" if auditor_pubkey
+                     else "completeness root is the agency's word unless countersigned or "
+                          "witnessed (no --auditor-pubkey given)")
+        notes.append("NOT shown: an entry never logged, or logged under another id")
 
 
 def main(argv):
@@ -274,14 +439,18 @@ def main(argv):
     for a in it:
         if a in ("--pubkey", "--auditor-pubkey"):
             flags[a] = next(it, None)
+        elif a == "--require-complete":
+            flags[a] = True
         else:
             args.append(a)
     if len(args) != 1 or None in flags.values():
-        print("usage: verify_bundle.py bundle.json [--pubkey HEX] [--auditor-pubkey HEX]")
+        print("usage: verify_bundle.py bundle.json [--pubkey HEX] [--auditor-pubkey HEX] "
+              "[--require-complete]")
         return 2
     with open(args[0], encoding="utf-8") as f:
         bundle = json.load(f)
-    errors, notes = verify(bundle, flags.get("--pubkey"), flags.get("--auditor-pubkey"))
+    errors, notes = verify(bundle, flags.get("--pubkey"), flags.get("--auditor-pubkey"),
+                           bool(flags.get("--require-complete")))
     if errors:
         print("FAIL")
         for e in errors:
