@@ -10,7 +10,12 @@ writes it to --bundle. Check it with:
 
 State under --out (NOT part of the log): key.hex, auditor_key.hex, salts.json (the salt store;
 each salt is handed only to its family), log/, witness/ (the log's own witness),
-merkle_witness/ (tree-checkpoint witness)."""
+merkle_witness/ (tree-checkpoint witness).
+
+The bundle is format 2: it carries a completeness section (see merkle.build_completeness). For a
+case id with NO entries the same command writes a proof of absence instead (nothing is logged
+for it). Check either with `python -I verify_bundle.py bundle.json`; it prints OK and a line
+starting "complete:"."""
 import argparse
 import json
 import secrets
@@ -21,7 +26,7 @@ from pathlib import Path
 from art12log import AuditLog, FileWitness, generate_key
 
 from . import merkle
-from .bundle import issue_bundle
+from .bundle import issue_bundle, issue_non_inclusion
 from .families import generate_families
 from .retention import IndexedLog, erase_all, utcnow, write_aged
 from .scorer import RiskScorer
@@ -64,6 +69,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--family", help="the case id, e.g. F00042")
     p.add_argument("--first-flagged", action="store_true", help="use the first flagged family")
+    p.add_argument("--salt", help="the family's salt, if it is not in the store (a proof of "
+                   "absence is about THIS salt's hashed id)")
     p.add_argument("--bundle", default="bundle.json")
     p.add_argument("--out", default=None)
     p.add_argument("--scenario", default="equal", choices=("equal", "skewed"))
@@ -85,19 +92,32 @@ def main():
         p.error("give --family CASE_ID or --first-flagged")
     # the time to build one checkpoint over the whole log (read chain, hash, sign)
     t0 = time.perf_counter()
-    cp, levels = merkle.make_checkpoint(log)
-    print(f"checkpoint over {cp['tree_size']} entries: {time.perf_counter() - t0:.3f}s "
-          f"(tree depth {len(levels) - 1} levels)")
+    cp, levels, ct = merkle.make_checkpoint_v2(log)
+    print(f"checkpoint over {cp['tree_size']} entries, both roots (entries tree of "
+          f"{len(levels) - 1} levels, completeness tree of {cp['completeness_size']} leaves, "
+          f"{len(ct['levels']) - 1} levels): {time.perf_counter() - t0:.3f}s")
     auditor = None if a.no_auditor else merkle.load_key(Path(out) / "auditor_key.hex")
-    bundle, stats = issue_bundle(log, a.family, store.get(a.family),
-                                 FileWitness(Path(out) / "merkle_witness" / "anchors.jsonl"),
-                                 auditor_key=auditor)
+    mw = FileWitness(Path(out) / "merkle_witness" / "anchors.jsonl")
+    salt = a.salt or store.get(a.family)
+    if salt is None:
+        p.error(f"no salt for {a.family} in the salt store: give --salt")
+    try:
+        bundle, stats = issue_bundle(log, a.family, salt, mw, auditor_key=auditor)
+    except KeyError:  # no entries under this id and salt: a proof of absence, nothing logged
+        bundle, stats = issue_non_inclusion(log, a.family, salt, mw, auditor_key=auditor)
     Path(a.bundle).write_text(json.dumps(bundle, indent=1))
-    c = [i["content"]["status"] for i in bundle["entries"]]
-    print(f"bundle for {a.family}: {stats['entries']} entries, content {c}")
-    print(f"proof size: {stats['proof_hashes']} hashes per entry (tree size {stats['tree_size']});"
-          f" bundle {stats['bundle_bytes']} bytes; issue took {stats['seconds_total']:.3f}s "
-          f"(checkpoint {stats['seconds_tree_checkpoint']:.4f}s)")
+    if bundle["kind"] == "non_inclusion":
+        print(f"proof of absence for {a.family}: no entry carries its hashed id up to tree size "
+              f"{stats['tree_size']}; neighbour proofs {stats['proof_hashes']} hashes; bundle "
+              f"{stats['bundle_bytes']} bytes; built in {stats['seconds_total']:.3f}s")
+    else:
+        c = [i["content"]["status"] for i in bundle["entries"]]
+        print(f"bundle for {a.family}: {stats['entries']} entries, content {c}")
+        print(f"entries proofs: {stats['proof_hashes']} hashes per entry (tree size "
+              f"{stats['tree_size']}); completeness proof: {stats['completeness_proof_hashes']} "
+              f"hashes (tree of {stats['completeness_leaves']} leaves); bundle "
+              f"{stats['bundle_bytes']} bytes; issue took {stats['seconds_total']:.3f}s "
+              f"(both-root checkpoint {stats['seconds_tree_checkpoint']:.4f}s)")
     print(f"wrote {a.bundle}")
     print(f"log public key (pin it with --pubkey): {merkle.public_key_hex(key)}")
     if auditor:
