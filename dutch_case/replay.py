@@ -16,7 +16,12 @@ full-record  scorer entry: as minimal plus tied_at_threshold, tie_break, rule; e
              the top three contributions, decision, contests_received.
              ("article12" is accepted as an old name for full-record.)
 
-Raw family ids and the run salt never enter the log."""
+Raw family ids and the run salt never enter the log.
+
+OPTION derived_ties (minimal and full-record only, default OFF; see tiebreak.py): the first
+entry is a seed commitment (witnessed before any case), the tie_break_key of each case is
+HMAC(seed, hashed id) instead of a shuffle position, and a seed reveal is the last entry before
+the final checkpoint. With the option off the log is byte-for-byte what it always was."""
 import time
 
 from art12log import AuditLog, FileWitness, verify
@@ -48,12 +53,15 @@ def hash_case_id(run_salt: str, family_id: str) -> str:
     return sha(run_salt + ":" + family_id)
 
 
-def model_version_hash(scorer) -> str:
+def model_version_hash(scorer, tie_rule=None) -> str:
+    """tie_rule is named in the hash only for the derived tie-break option, so the default
+    hash (and every committed result that depends on it) is unchanged."""
     return sha(canon({
         "version": scorer.version, "intercept": scorer_mod.INTERCEPT,
         "weights": scorer_mod.WEIGHTS, "nationality_weight": scorer.nationality_weight,
         "dual_nationality_weight": scorer.dual_nationality_weight,
-        "flag_share": scorer.flag_share, "tie_seed": scorer.tie_seed}))
+        "flag_share": scorer.flag_share, "tie_seed": scorer.tie_seed,
+        **({"tie_rule": tie_rule} if tie_rule else {})}))
 
 
 def top_contributions(contributions, k=3):
@@ -64,12 +72,15 @@ def top_contributions(contributions, k=3):
 
 
 def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=True,
-              clock=None, aggregate_every=None, aggregate_k=10, case_salts=None):
+              clock=None, aggregate_every=None, aggregate_k=10, case_salts=None,
+              derived_ties=None):
     """Log every family's scorer decision, then a reviewer entry per flagged family.
     case_salts={family_id: salt_hex} (full-record only, default off) hashes each case id with
     its own salt (merkle.hash_case_id_v2) instead of the shared run_salt.
     aggregate_every=N (full-record only, default off) also writes a signed aggregate entry
     per N scorer entries; see aggregate.py.
+    derived_ties (default None = off; True, or {"seed": hex, "nonce": hex}) switches on the
+    derived tie-break keys of tiebreak.py (minimal and full-record only).
     Returns the log, the verify() result and the seconds spent writing."""
     mode = ALIASES.get(mode, mode)
     if mode not in MODES:
@@ -78,6 +89,9 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         raise ValueError("aggregate records are written by the full-record tier only")
     if case_salts is not None and mode != "full-record":
         raise ValueError("per-case salts are an option of the full-record tier only")
+    if derived_ties and mode not in ("minimal", "full-record"):
+        raise ValueError("derived tie-break keys are an option of the minimal and full-record "
+                         "tiers only")
     if case_salts is not None:
         from .merkle import hash_case_id_v2
 
@@ -92,12 +106,24 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
     extra = {"clock": clock} if clock else {}  # injectable clock, for retention tests
     log = AuditLog(root, f"dutch_case-{mode}", key, FileWitness(witness_path), fsync=fsync,
                    **extra)
-    results = scorer.flag(families)
+    ties = ids = None
+    if derived_ties:
+        from .tiebreak import SEED_ID, TieBreak
+        ties = TieBreak.new(**(derived_ties if isinstance(derived_ties, dict) else {}))
+        ids = {f["family_id"]: case_id(f) for f in families}
+        keys = ties.keys(ids)
+        results = ties.flag(families, scorer, ids)
+    else:
+        results = scorer.flag(families)
+        keys = scorer.tie_break_keys(families)
     threshold = min(s for s, flagged in results.values() if flagged)
-    vhash = model_version_hash(scorer)
-    keys, capacity = scorer.tie_break_keys(families), scorer.capacity(len(families))
+    vhash = model_version_hash(scorer, ties.rule if ties else None)
+    capacity = scorer.capacity(len(families))
 
     t0 = time.perf_counter()
+    if ties:  # entry 1, and a witness checkpoint over it, before any case is logged
+        commit = log.record(SEED_ID, "seed_commitment", params=ties.commit_params(ids.values()))
+        log.checkpoint()
     for f in families:
         cid = case_id(f)
         score, flagged = results[f["family_id"]]
@@ -117,7 +143,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
                 "contributions": scorer.contributions(f)},
                 params={"model_version_hash": vhash, "score": score, "threshold": threshold,
                         "tied_at_threshold": abs(score - threshold) < 1e-12,
-                        "tie_break": TIE_BREAK, "tie_break_key": keys[f["family_id"]],
+                        "tie_break": ties.rule if ties else TIE_BREAK, "tie_break_key": keys[f["family_id"]],
                         "capacity": capacity, "rule": RULE, "decision": decision})
             if agg:
                 agg.add(log, f["nationality_group"], flagged, scorer.contributions(f))
@@ -137,6 +163,8 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
             if mode == "full-record":
                 params["contests_received"] = CONTESTS_RECEIVED
         log.record(cid, "human_review", model_id=None, params=params)
+    if ties:
+        log.record(SEED_ID, "seed_reveal", params=ties.reveal_params(commit["seq"]))
     log.checkpoint()  # entries after the last checkpoint are not protected
     seconds = time.perf_counter() - t0
     return log, verify(root, log.public_key, log.witness.anchors()), seconds
