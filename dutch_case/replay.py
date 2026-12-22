@@ -7,6 +7,9 @@ minimal      scorer entry: hashed case id, model_id, model version hash, score, 
              reviewer entry: decision and contests_received only.
 minimal+group  exactly minimal, plus a content object {"features": {"nationality_group"}}
              on each scorer entry (the erasable layer). Nothing else added.
+minimal+group+flag  (control tier, see tiers.py) exactly minimal, plus a content object
+             {"features": {"nationality_group", "on_blacklist"}} on each scorer entry. Nothing
+             else added; the reviewer entry is minimal's.
 full-record  scorer entry: as minimal plus tied_at_threshold, tie_break, rule; every input
              feature and the per-feature contributions in the erasable content layer.
              reviewer entry: shown_to_reviewer ["score", "top_contributions"], the score,
@@ -21,9 +24,12 @@ from art12log.core import canon, sha
 
 from . import scorer as scorer_mod
 from .auditor import replay_flag_decisions  # noqa: F401  (auditor-side; re-exported here)
-from .tiers import ALIASES, CONTESTS_RECEIVED, REVIEWER_DECISION, TIERS, reviewer_screen
+from .tiers import (ALIASES, ALL_TIERS, CONTESTS_RECEIVED, REVIEWER_DECISION, TIERS,
+                    reviewer_screen)
 
-MODES = TIERS
+MODES = ALL_TIERS  # the four tiers plus the post-hoc control tier(s)
+GROUP_CONTENT = {"minimal+group": ("nationality_group",),
+                 "minimal+group+flag": ("nationality_group", "on_blacklist")}
 FEATURES = ("nationality_group", "income_band", "paperwork_error", "on_blacklist")
 TIE_BREAK = "seeded shuffle of tied scores"
 # The rule a replay applies to the logged fields. Everything it needs is in the chained
@@ -98,13 +104,13 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         decision = "flagged" if flagged else "not_flagged"
         if mode == "legacy":
             log.record(cid, "inference", model_id=scorer.version, params={"decision": decision})
-        elif mode in ("minimal", "minimal+group"):
+        elif mode in ("minimal", "minimal+group", "minimal+group+flag"):
             log.record(cid, "inference", model_id=scorer.version, params={
                 "model_version_hash": vhash, "score": score, "threshold": threshold,
                 "tie_break_key": keys[f["family_id"]], "capacity": capacity,
                 "decision": decision},
-                content={"features": {"nationality_group": f["nationality_group"]}}
-                if mode == "minimal+group" else None)
+                content={"features": {k: f[k] for k in GROUP_CONTENT[mode]}}
+                if mode in GROUP_CONTENT else None)
         else:
             log.record(cid, "inference", model_id=scorer.version, content={
                 "features": {k: f[k] for k in FEATURES},
@@ -122,7 +128,7 @@ def write_run(families, scorer, mode, root, witness_path, key, run_salt, fsync=T
         if not flagged:
             continue
         cid = case_id(f)
-        if mode in ("minimal", "minimal+group"):
+        if mode in ("minimal", "minimal+group", "minimal+group+flag"):
             params = {"reviewer_decision": REVIEWER_DECISION,
                       "contests_received": CONTESTS_RECEIVED}
         else:
