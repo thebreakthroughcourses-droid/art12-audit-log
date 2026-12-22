@@ -21,7 +21,7 @@ from pathlib import Path
 
 from art12log import FileWitness, generate_key
 
-from . import merkle, posthoc
+from . import merkle, posthoc, posthoc_flag
 from .battery import CORRECT, INCORRECT, NR, QUESTIONS
 from .bundle import issue_bundle
 from .families import N_FAMILIES, generate_families
@@ -66,15 +66,18 @@ def run_tiers_n(out_dir, families, key, salt):
 
 def section_q8(n, seeds, out):
     per_tier, _truths = posthoc.run_q8(seeds=range(seeds), n=n)
+    per_tier = {**per_tier, posthoc_flag.CONTROL_TIER + "*": posthoc_flag.run_q8_flag(
+        seeds=range(seeds), n=n)[0]}
     out(f"2/4 proxy attribution (post-hoc Q8), {posthoc.SCENARIO} blacklist, nationality weights "
         f"0, {seeds} seeds x {n} families; correct/incorrect/not recoverable")
-    out(f"{'':<14}{'P1 detect':>14}{'P2 attribute':>14}{'Q8 both':>14}{'chain ok':>10}")
+    out(f"{'':<20}{'P1 detect':>14}{'P2 attribute':>14}{'Q8 both':>14}{'chain ok':>10}")
     for tier, rows in per_tier.items():
         cells = []
         for part in ("P1", "P2", "Q8"):
             c = [r[part] for r in rows]
             cells.append(f"{c.count(CORRECT)}/{c.count(INCORRECT)}/{c.count(NR)}".rjust(14))
-        out(f"{tier:<14}" + "".join(cells) + f"{sum(r['chain_ok'] for r in rows)}/{seeds}".rjust(10))
+        out(f"{tier:<20}" + "".join(cells) + f"{sum(r['chain_ok'] for r in rows)}/{seeds}".rjust(10))
+    out(f"* post-hoc control tier ({posthoc_flag.CONTROL_TIER}), judged by a statistical checker")
     return per_tier
 
 
